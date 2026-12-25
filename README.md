@@ -1,2 +1,135 @@
-# DLCV_Project
-DLCV Final Project (Group 8) DDL: 12.29
+# DLCV Final Project
+
+DDL: 2026.12.28 23:59 [iSpace](https://ispace.bnbu.edu.cn/mod/assign/view.php?id=406995)
+
+## 1. Project Overview
+
+Your project must investigate a scientific question. It is not enough to do a literature review, nor to directly reimplement a method without making any changes to it. A good project is one where you have scoped out a reasonable problem and demonstrated first experimental evidence that your proposal is viable.
+
+## 2. Project Topic: Scene Segmentation
+
+Scene segmentation, or pixel-wise dense labeling, is one of the key problems in computer vision. Specifically, one aims to give every pixel a label for images, which is more fine-grained than image-level recognition or object detection tasks. Existing dataset like ADE20K [1] has a large collection of carefully labeled natural scene images, with over 3000 classes. And there are also existing works on image segmentation tasks, one of the first is Fully Convolutional Neural Networks (FCN) [2]. In this project, we plan to take part of the annotations, say the most common 150 objects in the ADE20K dataset, to train our segmentation model. A good reference for state-of-the-art performance can be found on the Scene Parsing Challenge website, http://sceneparsing.csail.mit.edu/. We do not aim for the best performance, but we want the project to be exploratory where an original model can be proposed (e.g. instance segmentation, improving semantic edges, compress large models).
+
+### References
+
+- [1] B. Zhou, H. Zhao, X. Puig, S. Fidler, A. Barriuso, and A. Torralba, “Semantic understanding of scenes through the ade20k dataset,” arXiv preprint arXiv:1608.05442, 2016.
+- [2] J. Long, E. Shelhamer, and T. Darrell, “Fully convolutional networks for semantic segmentation,” in Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition, 2015, pp. 3431– 3440.
+
+## 4. Project Report Requirements
+
+The report should ideally be 5 pages in length (excluding references). We will deduct points for excessively and unnecessarily long reports (a well-written concise report is better than a long and wordy one!). Furthermore, you should write the report together but you must include a section that lists the individual contributions of each team member. We will apply a penalty if this section is missing. The report should be structured like a research paper, starting with an abstract, followed by sections for Introduction, Related Work, Methodology, Experimental Results, Discussion, Conclusion, and ending with references. Some of the sections can be combined if you want (specifically, Introduction/Motivation & Related Work as well as Results & Discussion). We recommend you write the report in the [CVPR format](https://github.com/cvpr-org/author-kit).
+
+You should describe and evaluate what you did in your project, which may not necessarily be what you hoped to do originally. A small result described and evaluated well will earn more credit than an ambitious result where no aspect was done well. Be accurate in describing the problem you tried to solve. Explain in detail your approach, and specify any simplifications or assumptions you have made. Also demonstrate the limitations of your approach. When doesn’t it work? Why? What steps would you have taken had you continued working on it? Make sure to add references to all related work you reviewed or used.
+
+## 5. Project Presentation Video
+
+The presentation gives you a chance to provide us with a concise overview of the current state of your project and get us excited to read your report! The presentation should highlight the key contributions your project is making and the insights you've gained while tackling a new research problem. Due to time limits, you should aim for your presentation to last 4 - 4.5 min and it should not exceed 5 min. Each student in a team must present. You are expected to record your presentation with a video and submit it.
+
+You will have to prepare your presentation slides and submit it.
+
+Note: It is perfectly fine if you do not have all (or any) of your results ready. Make sure to describe the experiments you are planning on running and explain what you think your experiments will demonstrate.
+
+## 6. New Data
+
+You are expected to get extra image data from internet or take them by your own. These are treated as additional dataset to be processed, in addition to the existing dataset.
+
+## 7. Project Grading Policy
+
+The final project makes up 20% of the course grade.
+
+### a) Report Grading Rubric (/100)
+
+#### Abstract (/10)
+
+- Provides a concise summary of the project and effectively highlights key insights/findings.
+
+#### Introduction/Motivation & Related Work (/20)
+
+- Is the problem described clearly? Why is the problem important (if you solved it, who would care)?
+- How have people tackled this problem before and how is your project building upon and different from prior work?
+- What is your goal: What are you going to check / test / validate / analyze / improve?
+
+#### Methodology (/20)
+
+- The hypothesis is stated clearly: what are you trying to show / investigate?
+- The dataset is described clearly.
+- The method is described clearly (preprocessing steps, the model etc.).
+- Performance metrics are meaningful and clearly defined.
+
+#### Experimental Results & Discussion (/25)
+
+- Key findings and insights of the project are effectively demonstrated and discussed.
+- Readers can understand the purpose of each experiment and how it relates to the research problem the project tackles.
+- Discusses limitations of the proposed method and/or analysis.
+- Discusses how the results and insights gained relate to and/or improve upon previous work.
+- For 2-person teams, there are higher expectations for experimental results (i.e., baselines, ablations, etc.).
+
+#### Figures (/5)
+
+- If your project generated results that are visual or better to understand when plotted, you must have figures that show the results.
+- If not, you must have at least one figure that illustrates the problem or the method that you are implementing to tackle the problem.
+- Figures are clear.
+- Captions are clear and tell the reader what to take away from the figure.
+
+#### New Ideas & Contributions (/20)
+
+- Does the project go beyond re-implementing an existing method and add something that has not been done before? This could involve a new analysis of the model, a change to the model, or a new application.
+- The larger the team, the higher the expectation. For teams of 3, adding an ablation study / running a new analysis is sufficient. For teams of 4, we expect more, either analyzing the method along several different axes, or making & ablating a proposed change to the model.
+- For model changes, we expect that changes to the model are clearly motivated with a hypothesis of what they will accomplish and an analyses that indicates whether the improvement materialized.
+
+### b) Video Grading Rubric (/100)
+
+Note: Since presentations are holistic, we won't assign percentages to the individual sub-points.
+
+#### Clarity (/40)
+
+- Was your video easy to follow? Was it clear to someone unfamiliar with the particulars of the project?
+- Were your slides clear, concise, and well organized? Did they get the message across?
+- Was your talk supported by meaningful visuals with a clear message? Were they easy to understand and legible?
+- Did you articulate your thoughts effectively? Did you speak clearly and at a good pace to ensure others can follow your talk?
+- Was the delivery of video well organized? Did you cover all your slides within the time limit without rushing through them?
+- Was the coordination between joint speakers handled smoothly? Was the presentation divided up effectively and the presentation time well balanced between joint speakers?
+
+#### Content (/60)
+
+- Intro/Motivation & Related work: What are you trying to do? How is it done, and what are the limits of current practice?
+- Methodology: What is your approach, how is it different from previous work, and why is it better?
+- Results & Discussion: How did you evaluate your approach or conduct your analysis? Which experiments did you run to support your claims? What other experiments will you run and why? What are the limitations of your approach or analysis? (As mentioned above, not having your results ready for the presentation is perfectly fine. In that case, please make sure to discuss the experiments you will run and what you think they will demonstrate.)
+
+### c) Topic Grading Rubric (/100)
+
+#### Novelty (/40)
+
+- Is it a novel question?
+- Have you proposed a good solution?
+
+#### Data (/10)
+
+- Have you collected any new data?
+- Have you did special data processing?
+
+#### Complexity (/50)
+
+- How complex is your network structure?
+- Is the problem being solved difficult?
+
+### d) Code Grading Rubric (/100)
+
+#### Algorithm (/70)
+
+- The algorithm is excellent for the problem to solve.
+- The algorithm is described clearly.
+- Algorithms are reproducible.
+- Algorithms are innovative
+
+#### Executable (/10)
+
+- This program is executable.
+
+#### Code Style (/10)
+
+- A clear coding style should consistently be applied, greatly enhancing program readability
+
+#### Comments (/10)
+
+- Comments are appropriately added and explain the program very well.

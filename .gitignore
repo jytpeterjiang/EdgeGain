@@ -221,3 +221,23 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Model weights, checkpoints and training logs
+*.pt
+*.pth
+*.pth.tar
+*.ckpt
+*.pkl
+*.onnx
+*.tar.gz
+*.zip
+output/
+log/
+events.out.tfevents.*
+
+# Local server credentials
+AutoDL.txt
+
+# Datasets (any depth)
+
+data/
