@@ -1,6 +1,7 @@
 """PIDNet-S 分割后边缘精修实验。Python 3.10+，pip install numpy scipy scikit-learn threadpoolctl
 
-1. python boundary_selector.py --self-test
+# 所有命令均在项目根目录执行；缓存输出到根目录下的 cache/
+1. python src/boundary_selector.py --self-test
 2. 由已有的分割推理循环导出每张图的缓存。下面假设模型输出为
    [辅助类别 logits, 主类别 logits, 边界 logits]，使用前核对输出及边界头权重。
    x 为已归一化的原分辨率 1 x 3 x H x W 图像，y 为 H x W 连续类别 ID，
@@ -20,7 +21,7 @@
 
    仅有语义输出时传入两个主输出张量，省略 boundary_logit，运行时加 --proxy。
    或直接 np.savez(path,low=a,high=r,u=h,b=b,gt=y)，全部数组 H x W。
-3. python boundary_selector.py --fit cache/fit --eval cache/val --out tree_results
+3. python src/boundary_selector.py --fit cache/fit --eval cache/val --out tree_results
    可选 --extra cache/extra --budgets 0.10 0.25 0.50 --examples 5
    仅用 low、u、b 排名；high 只用于生成候选结果、拟合收益和离线测评。
    脚本不含数据集、网络或权重，运行时间不代表模型推理延迟。

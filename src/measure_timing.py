@@ -64,7 +64,7 @@ def main():
     ap.add_argument("--time-n", type=int, default=100)
     ap.add_argument("--cache", default="cache/val")
     args = ap.parse_args()
-    root = Path(__file__).resolve().parent
+    root = Path(__file__).resolve().parents[1]
     mean = np.array([0.485, 0.456, 0.406], dtype=np.float32)
     std = np.array([0.229, 0.224, 0.225], dtype=np.float32)
     model = load_model(root / "reference/PIDNet/PIDNet-main/configs/cityscapes/pidnet_small_cityscapes.yaml",

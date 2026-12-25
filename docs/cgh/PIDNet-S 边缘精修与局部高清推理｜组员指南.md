@@ -333,24 +333,24 @@ flowchart TD
 
 ### B、C 如何运行已有选点脚本
 
-在放有 `boundary_selector.py` 的项目目录下使用 Python 3.10 或更高版本。以下依赖用于离线选点。生成真实模型输出还需 PIDNet-S、权重、PyTorch 和图像读取程序。
+在项目根目录下使用 Python 3.10 或更高版本运行 `src/boundary_selector.py`（脚本统一放在 `src/` 目录）。在自定义脚本中导入 `boundary_selector` 时，请先把 `src` 加入 `sys.path`。以下依赖用于离线选点。生成真实模型输出还需 PIDNet-S、权重、PyTorch 和图像读取程序。
 
 ```bash
 python -m pip install numpy scipy scikit-learn threadpoolctl
-python boundary_selector.py --self-test
+python src/boundary_selector.py --self-test
 ```
 
 拟合和调试缓存准备好后运行。先用 `--examples 10` 导出前 10 张调试图的掩码，以便统计触发块数。
 
 ```bash
-python boundary_selector.py --fit cache/fit --eval cache/dev \
+python src/boundary_selector.py --fit cache/fit --eval cache/dev \
   --out results/dev --classes 19 --budgets 0.25 --examples 10
 ```
 
 固定方案后，再运行正式评估。若额外照片尚未生成缓存，先省略 `--extra cache/extra`。
 
 ```bash
-python boundary_selector.py --fit cache/fit --eval cache/val \
+python src/boundary_selector.py --fit cache/fit --eval cache/val \
   --extra cache/extra --out results/main --classes 19 \
   --radius 5 --width 3 --budgets 0.25 --seed 42 --examples 5
 ```

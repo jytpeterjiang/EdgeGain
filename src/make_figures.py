@@ -11,7 +11,7 @@ import cv2
 
 from extract_cache import colorize, PALETTE
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def read_csv(path):

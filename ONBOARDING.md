@@ -34,7 +34,7 @@
 - `docs/cgh/PIDNet-S 边缘精修与局部高清推理｜组员指南.md`：算法、实验设计与分工的权威文档，先读第 1～4 节。
 - `docs/oyc/PIDNet-S局部高清精修三种扩展方案.md`：高清模型扩展 A / B / C 的讨论稿与四天优先级。
 - `ONBOARDING.md`：本文，环境、数据与脚本入口。
-- `boundary_selector.py`：本组核心离线选点与评估脚本（队友已提交在根目录），自带 `--self-test` 与缓存导出函数 `save_logits()`。
+- `src/`：本组全部项目代码统一放在这里：`boundary_selector.py`（离线选点与评估）、`extract_cache.py`（导出 PIDNet-S 缓存）、`tune_structure_weight.py`（dev 结构权重扫描）、`local_refine.py`（局部高清推理与评估）、`measure_timing.py`（端到端计时）、`make_figures.py`（论文图表生成）。所有命令均从**项目根目录**执行 `python src/<脚本名>.py`；若在自己的脚本里 `import boundary_selector`，请先 `sys.path.insert(0, "src")`（或设置环境变量 `PYTHONPATH=src`）。
 - `README.md` / `README_CN.md`：课程要求全文与资料链接。
 - `reference/PIDNet/PIDNet-main/`：PIDNet 官方代码（含本组已打好的兼容补丁）。
 - `report/author-kit-CVPR2026/`：CVPR 论文模板。
@@ -79,26 +79,26 @@
 
 ## 5. 第二步：离线选点与结构收益
 
-`boundary_selector.py` 已由队友提交在项目根目录（提交 `0a8ede8`），与组员指南附录的命令路径一致，无需再拷贝。它只依赖 numpy / scipy / scikit-learn / threadpoolctl，不含模型与权重，输入是第 2 节的 `.npz` 缓存，输出选点掩码与统计表；从根目录运行即可：
+`boundary_selector.py` 位于 `src/` 目录（由队友原始版本移入并加入结构收益），从项目根目录运行 `src/boundary_selector.py` 即可；组员指南附录中的调用也已同步改为 `src/` 路径。它只依赖 numpy / scipy / scikit-learn / threadpoolctl，不含模型与权重，输入是第 2 节的 `.npz` 缓存，输出选点掩码与统计表；从根目录运行即可：
 
 生成缓存时可直接调用脚本里的 `save_logits()`：模型输出按 `[辅助类别 logits, 主类别 logits, 边界 logits]` 顺序传入，低清输入为缩放到 512 × 1024 的整图，高清输入为原分辨率 1 × 3 × H × W，GT 为对齐到原图尺寸的 H × W 连续类别 ID（忽略值 255）；若只有语义输出则省略 `boundary_logit` 并全程加 `--proxy`。
 
 ```bash
 cd "d:/BNBU/Y3/DLCV/DLCV_Project"
 "D:/miniconda3/envs/torch/python.exe" -m pip install numpy scipy scikit-learn threadpoolctl
-"D:/miniconda3/envs/torch/python.exe" boundary_selector.py --self-test
+"D:/miniconda3/envs/torch/python.exe" src/boundary_selector.py --self-test
 ```
 
 拟合与调试缓存就绪后，先导出前 10 张调试图的掩码以统计触发块数：
 
 ```bash
-"D:/miniconda3/envs/torch/python.exe" boundary_selector.py --fit cache/fit --eval cache/dev --out results/dev --classes 19 --budgets 0.25 --examples 10
+"D:/miniconda3/envs/torch/python.exe" src/boundary_selector.py --fit cache/fit --eval cache/dev --out results/dev --classes 19 --budgets 0.25 --examples 10
 ```
 
 参数锁定后跑正式评估：
 
 ```bash
-"D:/miniconda3/envs/torch/python.exe" boundary_selector.py --fit cache/fit --eval cache/val --extra cache/extra --out results/main --classes 19 --radius 5 --width 3 --budgets 0.25 --seed 42 --examples 5
+"D:/miniconda3/envs/torch/python.exe" src/boundary_selector.py --fit cache/fit --eval cache/val --extra cache/extra --out results/main --classes 19 --radius 5 --width 3 --budgets 0.25 --seed 42 --examples 5
 ```
 
 与组员指南对齐的关键口径：
@@ -113,12 +113,12 @@ cd "d:/BNBU/Y3/DLCV/DLCV_Project"
 
 以下代码与真实实验均已跑通，输出在 `results/`、报告在 `report/paper/main.pdf`（正文约 5 页，参考文献另起）、幻灯片在 `report/slides/slides.pdf`（10 页），讲稿在 `report/VIDEO_SCRIPT.md`：
 
-- `extract_cache.py`：加载官方 `PIDNet_S_Cityscapes_val.pt`（已验证全量 500 val mIoU 78.76%、Pixel Acc 96.19%），按拍摄序列划分 100 fit / 30 dev，导出 `low/high/u/b/gt` 到 `.npz`，并在 `results/alignment/` 生成对齐检查图。
-- `boundary_selector.py`：已在 `cache/val100`（预注册的 100 张验证子集：按文件名排序每隔 5 张取 1 张，覆盖 frankfurt/lindau/munster）跑完带 D 分支特征（`results/offline_B/`）与 `--proxy`（`results/offline_P/`）两组对照。
-- `tune_structure_weight.py`：仅在 dev 上扫描结构权重 $w$（`results/weight_sweep_dev.csv`）。
-- `local_refine.py`：实现 256×256 核心块 + 32 像素留边（320×320 输入，边缘反射补齐）、批量局部推理、仅写回入选点，并在同一 100 张验证子集上评估局部策略与按块预算策略（`results/local/summary.csv`）；另用全部 32 块生成局部反事实标签拟合 `local_F_loc` 树。
-- `measure_timing.py`：独立端到端计时（含 CPU 特征与树预测，预热 + CUDA 同步，`results/local/timing.csv` 与 `timing_stages.csv`）。
-- `make_figures.py`：从实测 CSV 生成论文全部图表到 `report/paper/figs/`。
+- `src/extract_cache.py`：加载官方 `PIDNet_S_Cityscapes_val.pt`（已验证全量 500 val mIoU 78.76%、Pixel Acc 96.19%），按拍摄序列划分 100 fit / 30 dev，导出 `low/high/u/b/gt` 到 `.npz`，并在 `results/alignment/` 生成对齐检查图。
+- `src/boundary_selector.py`：已在 `cache/val100`（预注册的 100 张验证子集：按文件名排序每隔 5 张取 1 张，覆盖 frankfurt/lindau/munster）跑完带 D 分支特征（`results/offline_B/`）与 `--proxy`（`results/offline_P/`）两组对照。
+- `src/tune_structure_weight.py`：仅在 dev 上扫描结构权重 $w$（`results/weight_sweep_dev.csv`）。
+- `src/local_refine.py`：实现 256×256 核心块 + 32 像素留边（320×320 输入，边缘反射补齐）、批量局部推理、仅写回入选点，并在同一 100 张验证子集上评估局部策略与按块预算策略（`results/local/summary.csv`）；另用全部 32 块生成局部反事实标签拟合 `local_F_loc` 树。
+- `src/measure_timing.py`：独立端到端计时（含 CPU 特征与树预测，预热 + CUDA 同步，`results/local/timing.csv` 与 `timing_stages.csv`）。
+- `src/make_figures.py`：从实测 CSV 生成论文全部图表到 `report/paper/figs/`。
 
 实测核心结论（均写入报告，禁止改成未测数字）：
 
@@ -130,15 +130,15 @@ cd "d:/BNBU/Y3/DLCV/DLCV_Project"
 **一键复现顺序**（项目根目录，Python 用 `D:\miniconda3\envs\torch\python.exe`；`cache/` 已被 `.gitignore` 忽略，不在仓库里）：
 
 ```bash
-"D:/miniconda3/envs/torch/python.exe" boundary_selector.py --self-test
+"D:/miniconda3/envs/torch/python.exe" src/boundary_selector.py --self-test
 "D:/miniconda3/envs/torch/python.exe" extract_cache.py
 # 建立 cache/val100 硬链接（100 张预注册验证子集）后：
-"D:/miniconda3/envs/torch/python.exe" boundary_selector.py --fit cache/fit --eval cache/val100 --extra cache/extra --out results/offline_B --classes 19 --radius 5 --width 3 --budgets 0.25 --seed 42 --examples 20
-"D:/miniconda3/envs/torch/python.exe" boundary_selector.py --fit cache/fit --eval cache/val100 --out results/offline_P --proxy --classes 19 --radius 5 --width 3 --budgets 0.25 --seed 42 --examples 5
-"D:/miniconda3/envs/torch/python.exe" tune_structure_weight.py
-"D:/miniconda3/envs/torch/python.exe" local_refine.py --val-n 100 --time-n 100
-"D:/miniconda3/envs/torch/python.exe" measure_timing.py
-"D:/miniconda3/envs/torch/python.exe" make_figures.py
+"D:/miniconda3/envs/torch/python.exe" src/boundary_selector.py --fit cache/fit --eval cache/val100 --extra cache/extra --out results/offline_B --classes 19 --radius 5 --width 3 --budgets 0.25 --seed 42 --examples 20
+"D:/miniconda3/envs/torch/python.exe" src/boundary_selector.py --fit cache/fit --eval cache/val100 --out results/offline_P --proxy --classes 19 --radius 5 --width 3 --budgets 0.25 --seed 42 --examples 5
+"D:/miniconda3/envs/torch/python.exe" src/tune_structure_weight.py
+"D:/miniconda3/envs/torch/python.exe" src/local_refine.py --val-n 100 --time-n 100
+"D:/miniconda3/envs/torch/python.exe" src/measure_timing.py
+"D:/miniconda3/envs/torch/python.exe" src/make_figures.py
 cd report/paper && pdflatex main.tex && bibtex main && pdflatex main.tex
 cd ../slides && pdflatex slides.tex
 ```

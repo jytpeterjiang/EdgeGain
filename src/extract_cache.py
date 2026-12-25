@@ -13,7 +13,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 PIDNET_DIR = ROOT / "reference" / "PIDNet" / "PIDNet-main"
 sys.path.insert(0, str(PIDNET_DIR))
 sys.path.insert(0, str(PIDNET_DIR / "tools"))
