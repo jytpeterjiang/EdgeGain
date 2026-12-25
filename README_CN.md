@@ -129,3 +129,11 @@
 #### 注释 (/10)
 
 - 注释是否恰当，并很好地解释了程序。
+
+## 项目资源
+
+- PIDNet 官方预训练权重（ImageNet / Cityscapes / CamVid）：[PIDNet_Models（Google 云盘）](https://drive.google.com/drive/folders/0BySIOtxxULinfjlGdGFiT3NQVUdLVDBxWnhhTjB4VXNBRkFOa281WHlkektYY2VBcWVZb1k?resourcekey=0-w0JIXUekD-FCW-Rm1Z-HfQ&usp=sharing)
+- 已下载到本地：`reference/PIDNet/PIDNet-main/pretrained_models/imagenet/PIDNet_S_ImageNet.pth.tar`、`reference/PIDNet/PIDNet-main/pretrained_models/cityscapes/PIDNet_S_Cityscapes_val.pt`
+- CamVid 数据集：[CamVid (Cambridge-Driving Labeled Video Database)（Kaggle）](https://www.kaggle.com/datasets/carlolepelaars/camvid)
+- 组内文档：[《PIDNet-S 边缘精修与局部高清推理｜组员指南》](<docs/cgh/PIDNet-S 边缘精修与局部高清推理｜组员指南.md>)、[《PIDNet-S 局部高清精修三种扩展方案》](docs/oyc/PIDNet-S局部高清精修三种扩展方案.md)、[《组员接入指南》](ONBOARDING.md)
+- SegFormer-B0 Cityscapes 权重（扩展方案 A 用）：[nvidia/segformer-b0-finetuned-cityscapes-1024-1024](https://huggingface.co/nvidia/segformer-b0-finetuned-cityscapes-1024-1024)

@@ -133,3 +133,11 @@ Note: Since presentations are holistic, we won't assign percentages to the indiv
 #### Comments (/10)
 
 - Comments are appropriately added and explain the program very well.
+
+## Project Resources
+
+- Official PIDNet pretrained weights (ImageNet / Cityscapes / CamVid): [PIDNet_Models (Google Drive)](https://drive.google.com/drive/folders/0BySIOtxxULinfjlGdGFiT3NQVUdLVDBxWnhhTjB4VXNBRkFOa281WHlkektYY2VBcWVZb1k?resourcekey=0-w0JIXUekD-FCW-Rm1Z-HfQ&usp=sharing)
+- Downloaded locally: `reference/PIDNet/PIDNet-main/pretrained_models/imagenet/PIDNet_S_ImageNet.pth.tar`, `reference/PIDNet/PIDNet-main/pretrained_models/cityscapes/PIDNet_S_Cityscapes_val.pt`
+- CamVid dataset: [CamVid (Cambridge-Driving Labeled Video Database) on Kaggle](https://www.kaggle.com/datasets/carlolepelaars/camvid)
+- Team docs: [Group Guide (PIDNet-S Semantic Edge Refinement & Local High-Res Inference)](<docs/cgh/PIDNet-S 边缘精修与局部高清推理｜组员指南.md>), [Three Extension Plans (A/B/C)](docs/oyc/PIDNet-S局部高清精修三种扩展方案.md), [Onboarding Guide](ONBOARDING.md)
+- SegFormer-B0 Cityscapes weights (for extension A): [nvidia/segformer-b0-finetuned-cityscapes-1024-1024](https://huggingface.co/nvidia/segformer-b0-finetuned-cityscapes-1024-1024)

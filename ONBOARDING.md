@@ -1,0 +1,149 @@
+# PIDNet-S 语义边缘精修与局部高清推理：组员接入指南
+
+本文只解决「第一次加入项目，如何把环境、数据和已有脚本跑起来」。算法推导、公式、实验分组、四天排期与分工以 [《PIDNet-S 边缘精修与局部高清推理｜组员指南》](<docs/cgh/PIDNet-S 边缘精修与局部高清推理｜组员指南.md>) 为准；高清模型扩展与优先级见 [《PIDNet-S 局部高清精修三种扩展方案》](docs/oyc/PIDNet-S局部高清精修三种扩展方案.md)。两者冲突时以组员指南为准。
+
+## 0. 我们的方向
+
+我们**不重新训练 PIDNet-S 做整图分割**，而是固定它的官方 Cityscapes 权重，研究「先用低清整图看全场景，再把计算集中到可能分错的边缘位置」：
+
+- 低清阶段把 1024 × 2048 原图缩到 512 × 1024 跑一次 PIDNet-S，将预测插值回原图尺寸，在预测轮廓两侧圈出候选带。
+- 对每个候选点提取四个低清线索：不确定性 U、D 分支边界概率 B、轮廓距离 d、邻域分歧 a，训练一个小的选点器预测「换成高清能改对多少」。
+- 我们的创新是把邻居关系改善写进收益标签（结构收益 = 替换前后四邻居关系错误数之差 ÷ 有效邻居数，联合收益 = 0.7 × 像素收益 + 0.3 × 结构收益），并研究正收益点的空间分布，让高清只跑必要的局部小块。
+- 主实验基于 Cityscapes 19 类（训练 ID 0～18，忽略 255）。`data/ADEChallengeData2016/` 的 150 类数据已下载备用；若课程明确要求 ADE20K，需另做 150 类输出头与标注映射，并重新评估训练成本。
+
+## 1. 环境与依赖
+
+已验证环境为 `D:\miniconda3\envs\torch\python.exe`：Python 3.13.18，torch 2.13.0+cu126，torchvision 0.29.1+cu126，numpy 2.2.6，scipy 1.15.3，scikit-learn 1.6.1，threadpoolctl 3.8.0，opencv-python-headless 5.1.0.95，yacs 0.1.8，tqdm 4.70.2，tensorboardX 2.6.5；GPU 为 RTX 4060 Laptop（8.59 GB）。离线选点器所需依赖已全部就位。
+
+新机器补装依赖时使用阿里云镜像（不要用清华源或官方 PyPI）：
+
+```bash
+"D:/miniconda3/envs/torch/python.exe" -m pip install -i https://mirrors.aliyun.com/pypi/simple/ opencv-python-headless yacs tqdm tensorboardX numpy scipy scikit-learn threadpoolctl
+```
+
+自检：
+
+```bash
+"D:/miniconda3/envs/torch/python.exe" -c "import torch, cv2, sklearn, scipy, yacs; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+```
+
+## 2. 目录与数据
+
+项目根目录为 `d:/BNBU/Y3/DLCV/DLCV_Project`：
+
+- `docs/cgh/PIDNet-S 边缘精修与局部高清推理｜组员指南.md`：算法、实验设计与分工的权威文档，先读第 1～4 节。
+- `docs/oyc/PIDNet-S局部高清精修三种扩展方案.md`：高清模型扩展 A / B / C 的讨论稿与四天优先级。
+- `ONBOARDING.md`：本文，环境、数据与脚本入口。
+- `README.md` / `README_CN.md`：课程要求全文与资料链接。
+- `reference/PIDNet/PIDNet-main/`：PIDNet 官方代码（含本组已打好的兼容补丁）。
+- `report/author-kit-CVPR2026/`：CVPR 论文模板。
+- `reference/`：PIDNet、PointRend、Gated-SCNN、SegFormer、UPerNet、Mask2Former、SAM 等论文原文。
+
+`data/` 下的数据：
+
+- `data/leftImg8bit/` 与 `data/gtFine_trainvaltest/gtFine/`：Cityscapes 原图与 19 类精细标注（5,000 图、20,000 标注文件），主实验数据。已通过目录联接映射到 `reference/PIDNet/PIDNet-main/data/cityscapes/`，配合仓库自带的 `data/list/cityscapes/*.lst` 使用。新机器重建联接：
+  ```powershell
+  $base = "d:\BNBU\Y3\DLCV\DLCV_Project\reference\PIDNet\PIDNet-main\data\cityscapes"
+  $src = "d:\BNBU\Y3\DLCV\DLCV_Project\data"
+  New-Item -ItemType Junction -Path "$base\leftImg8bit" -Target "$src\leftImg8bit"
+  New-Item -ItemType Junction -Path "$base\gtFine" -Target "$src\gtFine_trainvaltest\gtFine"
+  ```
+- `data/ADEChallengeData2016/`：ADE20K 150 类 SceneParse150 官方基准（20,210 train + 2,000 val，标签 1–150，0 忽略），备用。
+- `data/ADE20K/`：HuggingFace Parquet 版 ADE20K 完整标注（3000+ 类），非 150 类语义标签，暂不用于训练。
+- `data/CamVid/`：CamVid 数据（`train` / `val` / `test` 与对应 `*_labels`），来源 [Kaggle: carlolepelaars/camvid](https://www.kaggle.com/datasets/carlolepelaars/camvid)；可作额外数据或补充实验。
+- `data/link.txt`：Cityscapes 与 CamVid 的带签名临时直链，会过期，不要作为长期来源。
+
+**数据切分口径**（与组员指南第 8 节一致）：从 Cityscapes 训练集取 100 张拟合选点器、30 张调试（先跑前 10 张），按拍摄序列分组避免相邻帧跨组；最终在官方验证集 500 张上评估（若时间紧，在查看成绩前固定 100 张子集）；另拍约 12 张校园照片作无标注展示。缓存按 `cache/fit`、`cache/dev`、`cache/val`、`cache/extra` 分目录，每张图一个 `.npz`，字段 `low`、`high`、`u`、`b`、`gt` 均对齐到原图 1024 × 2048，`gt` 忽略值为 255（无标注图可省略）。
+
+## 3. 权重与来源
+
+官方统一权重目录（含 ImageNet / Cityscapes / CamVid 的 S/M/L 全部权重）：[PIDNet_Models（Google 云盘）](https://drive.google.com/drive/folders/0BySIOtxxULinfjlGdGFiT3NQVUdLVDBxWnhhTjB4VXNBRkFOa281WHlkektYY2VBcWVZb1k?resourcekey=0-w0JIXUekD-FCW-Rm1Z-HfQ&usp=sharing)；无法访问云盘时，ImageNet 预训练副本在 [Zenodo](https://zenodo.org/records/14606189/files/PIDNet_S_ImageNet.pth.tar?download=1)。
+
+已下载并放到位：
+
+- `reference/PIDNet/PIDNet-main/pretrained_models/cityscapes/PIDNet_S_Cityscapes_val.pt`：官方 Cityscapes 微调权重，**本组主实验固定使用的权重**（已验证 val mIoU 78.76% / Pixel Acc 96.19%）。
+- `reference/PIDNet/PIDNet-main/pretrained_models/imagenet/PIDNet_S_ImageNet.pth.tar`：ImageNet backbone 初始化，仅在需要另训 150 类模型时使用。
+
+扩展方案 A 需要第二个高清模型，可下载 [SegFormer-B0 的 Cityscapes 预训练权重](https://huggingface.co/nvidia/segformer-b0-finetuned-cityscapes-1024-1024)（Hugging Face，尚未下载到本地）。
+
+## 4. 第一步：验证 PIDNet-S 推理
+
+在 `d:/BNBU/Y3/DLCV/DLCV_Project/reference/PIDNet/PIDNet-main` 下评估官方权重（约 2.7 分钟，应复现 78.76% mIoU）：
+
+```bash
+"D:/miniconda3/envs/torch/python.exe" tools/eval.py --cfg configs/cityscapes/pidnet_small_cityscapes.yaml TEST.MODEL_FILE pretrained_models/cityscapes/PIDNet_S_Cityscapes_val.pt
+```
+
+注意 `tools/eval.py` 只返回主分割输出。要导出缓存所需的 `u`、`b` 等特征，需要另写推理入口：低清预测把类别分数插值回原图尺寸再取 argmax，并读取 `models/pidnet.py` 中 `seghead_d` 辅助头输出经 Sigmoid 得到边界概率 B；先确认 `seghead_d` 的参数确实来自已训练权重；若拿不到有效边界分数，各组统一去掉 B 特征（脚本中用 `--proxy`），并在报告中留空对 D 分支贡献的结论。
+
+## 5. 第二步：离线选点与结构收益
+
+`boundary_selector.py` 目前不在本共享目录，按组员指南附录从组内共享位置获取并放到项目根目录。它的输入是第 2 节的 `.npz` 缓存，输出选点掩码与统计表。
+
+```bash
+cd "d:/BNBU/Y3/DLCV/DLCV_Project"
+"D:/miniconda3/envs/torch/python.exe" -m pip install numpy scipy scikit-learn threadpoolctl
+"D:/miniconda3/envs/torch/python.exe" boundary_selector.py --self-test
+```
+
+拟合与调试缓存就绪后，先导出前 10 张调试图的掩码以统计触发块数：
+
+```bash
+"D:/miniconda3/envs/torch/python.exe" boundary_selector.py --fit cache/fit --eval cache/dev --out results/dev --classes 19 --budgets 0.25 --examples 10
+```
+
+参数锁定后跑正式评估：
+
+```bash
+"D:/miniconda3/envs/torch/python.exe" boundary_selector.py --fit cache/fit --eval cache/val --extra cache/extra --out results/main --classes 19 --radius 5 --width 3 --budgets 0.25 --seed 42 --examples 5
+```
+
+与组员指南对齐的关键口径：
+
+- 候选带：对齐后的低清类别图中，以每像素为中心的 11 × 11 窗口内出现至少两种预测类别。
+- 特征：U（归一化信息熵）、B（D 分支边界分数）、d（到 3 × 3 细轮廓的距离）、a（5 × 5 邻域异类比例）。
+- 预算：候选带内 25%，按候选数取整且至少有 1 个名额；`gain_tree` 固定取前 25%，`gain_positive` 只取预测收益 > 0 的点（可一个不取）。
+- 待开发的核心对照 G 组 `structure_gain_tree`：在 `training_rows()` 增加联合收益标签，沿 `run()` 传给 `fit_trees()`，与 F 组使用相同样本、特征、树模型和名额。
+- 读结果：`summary.csv` 看整体，`per_image.csv` 定位单图，`entropy_bins.csv` 与 `gain_ranks.csv` 用于解释；两个 mIoU 为 0～1 小数，写报告乘 100，`net_per_100` 已按每百点计算。
+
+## 6. 第三步：局部高清推理（待实现）
+
+先按组员指南第 4.2 节和第 6 节的规格实现，再进入计时实验：
+
+- 低清整图 512 × 1024 插值回 1024 × 2048，得出选点掩码；从 `examples/*.npz` 读 `gain_positive_0.25_mask`，将入选点映射到所属核心块并去重。
+- 核心块 256 × 256，1024 × 2048 共 4 行 8 列 32 块；每边留 32 像素上下文，实际送进 PIDNet-S 的是 320 × 320，图外按固定规则补齐。
+- 输出去掉留边，每个位置只由所属核心块写回入选点的高清类别，避免重叠区域互相覆盖；未入选像素沿用低清类别。
+- 相对输入面积估算：`25% + K × 4.8828125%`（K 为触发块数）。K = 15 时约 98.2%，K = 16 时约 103.1%，此时连输入面积优势都消失；正收益点太散时可按块累计正收益。
+- 端到端计时在同一设备、相同精度下预热后测中位数，GPU 计时前后调用 `torch.cuda.synchronize()`，并同时报告边缘 mIoU、全图 mIoU、每百点净改对数、触发块数、跳过率、实际输入面积与毫秒数。
+
+## 7. 已对 PIDNet 原版代码做的修复（请勿覆盖）
+
+- `datasets/base_dataset.py`、`utils/utils.py`、`tools/train.py`、`tools/eval.py`：NumPy 2 已移除的 `np.int` 改为 `int`。
+- `models/pidnet.py`、`tools/train.py`、`tools/eval.py`：`torch.load` 加 `weights_only=False` 以兼容 torch 2.13；权重缺失时允许从零训练。
+- `utils/criterion.py`：`_ohem_forward` 增加空掩码保护，避免从零训练初期崩溃。
+- `datasets/cityscapes.py` 与 `tools/train.py`：`class_weights` 留在 CPU 的 dataset 对象中，构造 loss 时才 `.cuda()`。Windows 下若把它放在 dataset 里，`num_workers>0` 生成子进程时 pickle 会清零主进程的 CUDA 权重，导致语义 loss 恒为 0。
+- `reference/PIDNet/PIDNet-main/data/cityscapes/` 下的两个目录联接：映射到 `data/` 中的 Cityscapes 原文件，无需复制 12 GB。
+
+## 8. 分工与验收
+
+详细四天排期和 A / B / C 三人任务见组员指南第 8 节。A 负责数据与 PIDNet-S 推理缓存、局部裁剪与坐标回写；B 负责收益标签、选点器拟合与同预算对照；C 负责对齐检查、触发块统计、主表与可视化展示。
+
+第一天收工前三人一起打开同一张图：A 指出低清哪里分错，B 解释选点器看哪些线索，C 用标注核对换成高清究竟改对还是改错。三人都解释清楚后再扩大实验。
+
+## 9. 高清模型扩展方案（讨论稿）
+
+按 [《PIDNet-S 局部高清精修三种扩展方案》](docs/oyc/PIDNet-S局部高清精修三种扩展方案.md)，先完成主线，再按证据决定是否扩展：
+
+- **A · 固定区域比较两种模型（优先做）**：同一批低清选点与 320 × 320 高清裁剪，比较 `A0` 低清不精修、`A1` 高清 PIDNet-S、`A2` 高清 SegFormer-B0。先在 10 张调试图核对坐标和 Cityscapes 19 类映射，再扩到约 30 张；用同一套低清选点规则（如按熵排序），两组各自使用对应权重所需的归一化，避免预处理把小块缩放到不同尺寸。重点看低清分错时谁能修对、低清正确时谁会改错，以及按块统计的净改对数。
+- **B · 按块选择模型（需 A 显示互补且主线稳定后再做）**：先利用标注事后为每块挑净改对数最高的模型，算理想上限；若几乎无提升就停在 A。有空间时再分别用两种模型的高清局部预测生成收益标签，只用低清特征训练两个回归模型，按块内预计收益之和选 PIDNet-S / SegFormer-B0 / 跳过，按相同预算 K = 2、4、8 与固定单模型比较，并比较相近实际耗时下的边缘质量。
+- **C · 交叉注意力补回整图上下文（不列入本次必交）**：先确认「高清整图经常对、高清裁剪经常错」的现象，若扩大留边就能解决则保留简单方案；后续研究才考虑冻结基础模型、训练交叉注意力融合。
+
+四天排期以主线为主，第 1 天有余力再接入 SegFormer-B0，第 2 天并行完成 A 的调试集互补性分析，第 3 天仅在 A 明显互补且主线稳定时做 B，第 4 天不再新增模型。
+
+## 10. 常见坑
+
+- Windows 下 `batch=1` 配 `1024 × 2048` 会在 DAPPM 的 1 × 1 BatchNorm 报错，batch 至少取 2。
+- 不要把 CUDA 张量存进 `Dataset` 对象，否则 `num_workers>0` 时被清零。
+- 低清预测、高清预测、标注必须先对齐到同一原图尺寸再计算候选带和收益。
+- 不要把 OpenMMLab 格式的 PIDNet `.pth` 直接喂给本仓库的 `tools/eval.py`，键名不同。
+- 依赖安装走阿里云镜像；`data/link.txt` 中的签名直链会过期，稳定来源见 `README.md` / `README_CN.md` 的「项目资源」一节。
