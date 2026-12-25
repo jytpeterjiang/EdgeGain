@@ -34,7 +34,7 @@
 - `docs/cgh/PIDNet-S 边缘精修与局部高清推理｜组员指南.md`：算法、实验设计与分工的权威文档，先读第 1～4 节。
 - `docs/oyc/PIDNet-S局部高清精修三种扩展方案.md`：高清模型扩展 A / B / C 的讨论稿与四天优先级。
 - `ONBOARDING.md`：本文，环境、数据与脚本入口。
-- `src/`：本组全部项目代码统一放在这里：`boundary_selector.py`（离线选点与评估）、`extract_cache.py`（导出 PIDNet-S 缓存）、`tune_structure_weight.py`（dev 结构权重扫描）、`local_refine.py`（局部高清推理与评估）、`measure_timing.py`（端到端计时）、`make_figures.py`（论文图表生成）。所有命令均从**项目根目录**执行 `python src/<脚本名>.py`；若在自己的脚本里 `import boundary_selector`，请先 `sys.path.insert(0, "src")`（或设置环境变量 `PYTHONPATH=src`）。
+- `src/`：本组全部项目代码统一放在这里：`boundary_selector.py`（离线选点与评估）、`extract_cache.py`（导出 PIDNet-S 缓存）、`tune_structure_weight.py`（dev 结构权重扫描）、`local_refine.py`（局部高清推理与评估）、`measure_timing.py`（端到端计时）、`make_figures.py`（论文图表生成）、`gpu_trees.py` 与 `compare_tree_backends.py`（用 PyTorch 在 GPU 遍历 sklearn 树的对照实现与测试）。所有命令均从**项目根目录**执行 `python src/<脚本名>.py`；若在自己的脚本里 `import boundary_selector`，请先 `sys.path.insert(0, "src")`（或设置环境变量 `PYTHONPATH=src`）。
 - `README.md` / `README_CN.md`：课程要求全文与资料链接。
 - `reference/PIDNet/PIDNet-main/`：PIDNet 官方代码（含本组已打好的兼容补丁）。
 - `report/author-kit-CVPR2026/`：CVPR 论文模板。
