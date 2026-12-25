@@ -1,5 +1,9 @@
 # PIDNet-S 语义边缘精修与局部高清推理：组员接入指南
 
+> **重要方向更新（2026-12-26）**：项目已放弃本文后续章节的「外部树选点 + 局部高清块推理」路线，转向**原 PIDNet-S 内部的小而精边界带头部微调**（只微调 `final_layer` 150,419 个参数 / 1.95%，原生尺度训练，监督用真值边界带 CE 替代依赖预测阈值 >0.8 的 `loss_sb`）。当前正式产物（CVPR 报告 `report/paper/main.pdf`、幻灯片 `report/slides/slides.pdf`、讲稿 `report/VIDEO_SCRIPT.md`）均已按新方向更新；旧论文/幻灯片/讲稿归档在 `report/paper/archive_local_tiles/` 与 `report/archive_local_tiles/`。
+> - **新方向完整实验数据、消融、复现命令与避坑指南**：请先读根目录 [`NEW_DIRECTION_REPORT_zh.md`](NEW_DIRECTION_REPORT_zh.md) 和 [`CODEBUDDY.md`](CODEBUDDY.md)。
+> - 下文仍然有效的部分：Python 环境 `D:\miniconda3\envs\torch\python.exe`、阿里云 pip 源、Cityscapes 数据目录与目录联接、官方权重路径、第 7 节已打好的 PIDNet 兼容补丁（请勿覆盖）。下文算法实验部分仅供理解旧路线失败原因参考。
+
 本文只解决「第一次加入项目，如何把环境、数据和已有脚本跑起来」。算法推导、公式、实验分组、四天排期与分工以 [《PIDNet-S 边缘精修与局部高清推理｜组员指南》](<docs/cgh/PIDNet-S 边缘精修与局部高清推理｜组员指南.md>) 为准；高清模型扩展与优先级见 [《PIDNet-S 局部高清精修三种扩展方案》](docs/oyc/PIDNet-S局部高清精修三种扩展方案.md)。两者冲突时以组员指南为准。
 
 ## 0. 我们的方向

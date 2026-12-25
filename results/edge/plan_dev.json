@@ -1,0 +1,258 @@
+[
+  {
+    "tag": "Official (bilinear/bicubic/flip recipes)__bil",
+    "ckpt": null,
+    "recipe": {
+      "flip": false,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "Official (bilinear/bicubic/flip recipes)__bic",
+    "ckpt": null,
+    "recipe": {
+      "flip": false,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "Official (bilinear/bicubic/flip recipes)__fbil",
+    "ckpt": null,
+    "recipe": {
+      "flip": true,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "Official (bilinear/bicubic/flip recipes)__fbic",
+    "ckpt": null,
+    "recipe": {
+      "flip": true,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "M1_ce1_siou2_nat_ep6__bil",
+    "ckpt": "results/edge/finetune/B3_nat_ce1_siou2_6ep/epoch_6.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "M1_ce1_siou2_nat_ep6__bic",
+    "ckpt": "results/edge/finetune/B3_nat_ce1_siou2_6ep/epoch_6.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "M1_ce1_siou2_nat_ep6__fbil",
+    "ckpt": "results/edge/finetune/B3_nat_ce1_siou2_6ep/epoch_6.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "M1_ce1_siou2_nat_ep6__fbic",
+    "ckpt": "results/edge/finetune/B3_nat_ce1_siou2_6ep/epoch_6.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "M2_lb2_nat_ep4__bil",
+    "ckpt": "results/edge/finetune/B2_native_scale_lb2/epoch_4.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "M2_lb2_nat_ep4__bic",
+    "ckpt": "results/edge/finetune/B2_native_scale_lb2/epoch_4.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "M2_lb2_nat_ep4__fbil",
+    "ckpt": "results/edge/finetune/B2_native_scale_lb2/epoch_4.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "M2_lb2_nat_ep4__fbic",
+    "ckpt": "results/edge/finetune/B2_native_scale_lb2/epoch_4.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "M3_lb2_nat8_ep6__bil",
+    "ckpt": "results/edge/finetune/B3_nat_lb2_8ep/epoch_6.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "M3_lb2_nat8_ep6__bic",
+    "ckpt": "results/edge/finetune/B3_nat_lb2_8ep/epoch_6.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "M3_lb2_nat8_ep6__fbil",
+    "ckpt": "results/edge/finetune/B3_nat_lb2_8ep/epoch_6.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "M3_lb2_nat8_ep6__fbic",
+    "ckpt": "results/edge/finetune/B3_nat_lb2_8ep/epoch_6.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "M4_lb2_nat8_ep7__bil",
+    "ckpt": "results/edge/finetune/B3_nat_lb2_8ep/epoch_7.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "M4_lb2_nat8_ep7__bic",
+    "ckpt": "results/edge/finetune/B3_nat_lb2_8ep/epoch_7.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "M4_lb2_nat8_ep7__fbil",
+    "ckpt": "results/edge/finetune/B3_nat_lb2_8ep/epoch_7.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "M4_lb2_nat8_ep7__fbic",
+    "ckpt": "results/edge/finetune/B3_nat_lb2_8ep/epoch_7.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "M5_l5f_lb2_nat_ep6__bil",
+    "ckpt": "results/edge/finetune/B3_nat_l5f_lb2_6ep/epoch_6.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "M5_l5f_lb2_nat_ep6__bic",
+    "ckpt": "results/edge/finetune/B3_nat_l5f_lb2_6ep/epoch_6.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "M5_l5f_lb2_nat_ep6__fbil",
+    "ckpt": "results/edge/finetune/B3_nat_l5f_lb2_6ep/epoch_6.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "M5_l5f_lb2_nat_ep6__fbic",
+    "ckpt": "results/edge/finetune/B3_nat_l5f_lb2_6ep/epoch_6.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "M6_ms_lb2_ep2_multiscale__bil",
+    "ckpt": "results/edge/finetune/H_fonly_lb2_lr1e3/epoch_2.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "M6_ms_lb2_ep2_multiscale__bic",
+    "ckpt": "results/edge/finetune/H_fonly_lb2_lr1e3/epoch_2.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "M6_ms_lb2_ep2_multiscale__fbil",
+    "ckpt": "results/edge/finetune/H_fonly_lb2_lr1e3/epoch_2.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "M6_ms_lb2_ep2_multiscale__fbic",
+    "ckpt": "results/edge/finetune/H_fonly_lb2_lr1e3/epoch_2.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "M7_std_multiscale_ep4__bil",
+    "ckpt": "results/edge/finetune/H_std_lr1e3/epoch_4.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "M7_std_multiscale_ep4__bic",
+    "ckpt": "results/edge/finetune/H_std_lr1e3/epoch_4.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "M7_std_multiscale_ep4__fbil",
+    "ckpt": "results/edge/finetune/H_std_lr1e3/epoch_4.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "M7_std_multiscale_ep4__fbic",
+    "ckpt": "results/edge/finetune/H_std_lr1e3/epoch_4.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bicubic"
+    }
+  }
+]

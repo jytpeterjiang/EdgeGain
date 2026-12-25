@@ -137,4 +137,5 @@
 - CamVid 数据集：[CamVid (Cambridge-Driving Labeled Video Database)（Kaggle）](https://www.kaggle.com/datasets/carlolepelaars/camvid)
 - 组内文档：[《PIDNet-S 边缘精修与局部高清推理｜组员指南》](<docs/cgh/PIDNet-S 边缘精修与局部高清推理｜组员指南.md>)、[《PIDNet-S 局部高清精修三种扩展方案》](docs/oyc/PIDNet-S局部高清精修三种扩展方案.md)、[《组员接入指南》](ONBOARDING.md)
 - SegFormer-B0 Cityscapes 权重（扩展方案 A 用）：[nvidia/segformer-b0-finetuned-cityscapes-1024-1024](https://huggingface.co/nvidia/segformer-b0-finetuned-cityscapes-1024-1024)
-- 报告草稿与幻灯片：[CVPR 报告 PDF](report/paper/main.pdf)（LaTeX 源码在 `report/paper/`）、[幻灯片 PDF](report/slides/slides.pdf)、[讲稿与时间分配](report/VIDEO_SCRIPT.md)
+- 报告与幻灯片（当前方向：PIDNet-S 内部边界带头部微调）：[CVPR 报告 PDF](report/paper/main.pdf)（正文 5 页 + 参考文献 1 页，源码在 `report/paper/`）、[幻灯片 PDF](report/slides/slides.pdf)（10 页）、[三人讲稿与时间分配](report/VIDEO_SCRIPT.md)、[完整中文实验与交接报告](NEW_DIRECTION_REPORT_zh.md)
+- 旧方向（外部选点与局部高清块推理）已归档：[旧报告 PDF](report/paper/archive_local_tiles/main.pdf)，旧源码归档于 `report/paper/archive_local_tiles/` 与 `report/archive_local_tiles/`

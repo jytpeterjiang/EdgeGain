@@ -1,0 +1,132 @@
+[
+  {
+    "epoch": 0,
+    "quick_dev": {
+      "mIoU": 86.332,
+      "bIoU_w3": 30.283,
+      "thin_mIoU": 75.742,
+      "pole_IoU": 66.281,
+      "trimap_acc": 82.279
+    }
+  },
+  {
+    "epoch": 1,
+    "time_s": 109.4,
+    "loss": 1.5414,
+    "l_ohem": 0.571,
+    "l_band": 0.4852,
+    "l_b": 0.0,
+    "quick_dev": {
+      "mIoU": 86.462,
+      "bIoU_w3": 31.457,
+      "thin_mIoU": 76.126,
+      "pole_IoU": 66.612,
+      "trimap_acc": 82.649
+    }
+  },
+  {
+    "epoch": 2,
+    "time_s": 211.7,
+    "loss": 1.5312,
+    "l_ohem": 0.5731,
+    "l_band": 0.479,
+    "l_b": 0.0,
+    "quick_dev": {
+      "mIoU": 86.599,
+      "bIoU_w3": 31.592,
+      "thin_mIoU": 76.33,
+      "pole_IoU": 67.274,
+      "trimap_acc": 82.761
+    }
+  },
+  {
+    "epoch": 3,
+    "time_s": 313.9,
+    "loss": 1.5332,
+    "l_ohem": 0.5732,
+    "l_band": 0.48,
+    "l_b": 0.0,
+    "quick_dev": {
+      "mIoU": 86.594,
+      "bIoU_w3": 31.429,
+      "thin_mIoU": 76.073,
+      "pole_IoU": 66.844,
+      "trimap_acc": 82.596
+    }
+  },
+  {
+    "epoch": 4,
+    "time_s": 416.0,
+    "loss": 1.5265,
+    "l_ohem": 0.5709,
+    "l_band": 0.4778,
+    "l_b": 0.0,
+    "quick_dev": {
+      "mIoU": 86.591,
+      "bIoU_w3": 31.633,
+      "thin_mIoU": 76.308,
+      "pole_IoU": 67.036,
+      "trimap_acc": 82.826
+    }
+  },
+  {
+    "epoch": 5,
+    "time_s": 518.3,
+    "loss": 1.5236,
+    "l_ohem": 0.571,
+    "l_band": 0.4763,
+    "l_b": 0.0,
+    "quick_dev": {
+      "mIoU": 86.676,
+      "bIoU_w3": 31.878,
+      "thin_mIoU": 76.252,
+      "pole_IoU": 67.115,
+      "trimap_acc": 82.837
+    }
+  },
+  {
+    "epoch": 6,
+    "time_s": 620.7,
+    "loss": 1.5225,
+    "l_ohem": 0.572,
+    "l_band": 0.4752,
+    "l_b": 0.0,
+    "quick_dev": {
+      "mIoU": 86.626,
+      "bIoU_w3": 31.669,
+      "thin_mIoU": 76.334,
+      "pole_IoU": 67.278,
+      "trimap_acc": 82.839
+    }
+  },
+  {
+    "epoch": 7,
+    "time_s": 722.9,
+    "loss": 1.5206,
+    "l_ohem": 0.572,
+    "l_band": 0.4743,
+    "l_b": 0.0,
+    "quick_dev": {
+      "mIoU": 86.708,
+      "bIoU_w3": 31.834,
+      "thin_mIoU": 76.161,
+      "pole_IoU": 66.884,
+      "trimap_acc": 82.759
+    }
+  },
+  {
+    "epoch": 8,
+    "time_s": 825.2,
+    "loss": 1.52,
+    "l_ohem": 0.5703,
+    "l_band": 0.4749,
+    "l_b": 0.0,
+    "quick_dev": {
+      "mIoU": 86.699,
+      "bIoU_w3": 31.79,
+      "thin_mIoU": 76.264,
+      "pole_IoU": 67.157,
+      "trimap_acc": 82.801
+    }
+  }
+]

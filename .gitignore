@@ -254,5 +254,14 @@ cache/
 *.toc
 *.snm
 *.nav
-_preview/
 *.brf
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+_preview/
+
+# Local AI assistant session data (not project source code)
+.codebuddy/
+
+# Regenerable per-image prediction PNGs from edge evaluation runs (keep JSON/CSV summaries tracked)
+results/edge/*/preds/

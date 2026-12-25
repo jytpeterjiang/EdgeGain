@@ -1,58 +1,59 @@
 # 4–4.5 Minute Presentation Script (English)
 
-This script matches `report/slides/slides.pdf` (10 slides) and targets **4.2–4.5 minutes** at a relaxed pace of about **135–145 English words per minute**. Each member presents their assigned slides with roughly equal speaking time (~1.4 minutes each).
+This script matches the updated `report/slides/slides.pdf` (10 slides) for the new project direction: **boundary-band head adaptation inside PIDNet-S**. Spoken word count is **582 words** (Speaker 1: 189, Speaker 2: 203, Speaker 3: 190), which at ~140 words per minute takes about **4 min 09 sec (4.16 min)** (target 4.0–4.5 min, hard cap 5 min).
 
-**Before recording:**
-- Replace `[Third Member]` in `slides.tex` and `main.tex` with the real name, then re-run `pdflatex` on both files.
-- Export slides to PDF (`slides.pdf` is already compiled) and record the screen showing slides full-screen.
-- Record all three speakers into one continuous video (OBS, Zoom, or PowerPoint recording), or stitch clips with a small cross-fade at slide transitions. Total duration must be 4–4.5 minutes (hard cap 5 minutes).
-- If a teammate later photographs ~12 campus images, place them in an unlabeled folder, run PIDNet-S to export `.npz` files into `cache/extra_campus`, and add one qualitative slide if desired.
+**Before recording (must do):**
+1. In both `report/slides/slides.tex` and `report/paper/main.tex`, replace `[Third Member]` / `[Third Member Name]` and `[Third Member Email]` with the real name/email.
+2. Edit the `Individual Contributions` section in `report/paper/main.tex` so it matches what each teammate actually did (currently the Devid and third-member lines are explicit placeholders `[contribution to be confirmed by team]`).
+3. Recompile:
+   ```bash
+   cd report/slides && pdflatex slides.tex && pdflatex slides.tex
+   cd ../paper && pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
+   ```
+4. Record slides full-screen (OBS, Zoom, or PowerPoint recording) with smooth handoffs between speakers. Keep total duration between 4:00 and 4:40, and never exceed 5:00.
+5. The old local-tile slides/script/report are backed up under `report/archive_local_tiles/` and `report/paper/archive_local_tiles/` — do not present from those old files.
 
 ---
 
-## Speaker 1 — Slides 1–4 (approx. 1:25–1:35, ~200 words)
+
+## Speaker 1 — Slides 1–3 (approx. 1:21, 189 words)
 
 **(Slide 1 — Title, ~15s)**
-Hi everyone. Our project asks a simple question in semantic segmentation: where is high resolution actually worth its cost? We study this with a frozen PIDNet-S on Cityscapes.
+Hi everyone. Our project improves semantic segmentation contours in PIDNet-S through very small, surgical changes to the model itself, rather than a complicated external pipeline. We focus on thin structures and boundaries that standard metrics often overlook.
 
-**(Slide 2 — Motivation, ~30s)**
-When we shrink a street image from 1024 by 2048 down to 512 by 1024, inference gets faster, but thin poles and object boundaries suffer. On our validation subset, boundary mIoU drops from 21.1 percent down to 9.3 percent. Yet running high resolution everywhere wastes computation on interior pixels that are already correct.
+**(Slide 2 — Motivation and pivot, ~40s)**
+Real-time segmenters misplace boundaries and thin poles even at full resolution, while standard mIoU mostly tracks large areas like roads and sky. Yet poles and traffic signs are exactly the classes where small contour errors matter for driving scenes. We first tried predicting which pixels or local crops deserved a second high-resolution pass. That did not raise boundary mIoU, because swapping isolated pixels breaks contour continuity, and CPU tree scoring took hundreds of milliseconds. Even stride-8 logit alignment mattered: on identical official weights, align-corners True versus False changed boundary mIoU from 25.17 down to 21.00 percent. So we decided to improve PIDNet directly.
 
-**(Slide 3 — Pipeline, ~25s)**
-So we run PIDNet-S once at low resolution, find a candidate band around predicted edges, and compute four low-resolution signals: entropy, boundary probability from the D-branch head, distance to contours, and local disagreement. We also checked that the D-branch boundary head is genuinely informative: its mean score is 0.88 on ground-truth boundaries versus 0.23 elsewhere. A small selector then decides which locations to refine with local high-resolution crops.
+**(Slide 3 — Blind spot diagnosis, ~28s)**
+We found a clear blind spot in PIDNet's official training code. It supervises extra boundary semantics only where the predicted D-branch boundary map exceeds 0.8. Missed edges get masked out and receive no boundary-focused gradient. Our fix supervises on ground-truth boundaries directly and trains only the final classification layer.
 
-**(Slide 4 — Learning targets, ~25s)**
-Our selector is a gradient-boosted tree that predicts pixel gain: plus one if high resolution fixes an error, minus one if it breaks a correct pixel. We also test a joint label that adds neighbor-relation structure, hoping to penalize isolated pixel swaps that create new contour breaks. At test time, the selector only sees low-resolution features.
 
 ---
 
-## Speaker 2 — Slides 5–7 (approx. 1:25–1:35, ~200 words)
+## Speaker 2 — Slides 4–7 (approx. 1:27, 203 words)
 
-**(Slide 5 — Setup, ~30s)**
-All PIDNet-S weights stay frozen using the official Cityscapes checkpoint. We split training images by city and sequence so nearby video frames never leak across sets: 100 images to fit the trees and 30 for tuning. For final comparison, to keep all local timing runs feasible, we use a fixed, pre-registered 100-image subset of the official validation set, covering all three validation cities.
+**(Slide 4 — Method, ~36s)**
+We compute a ground-truth boundary band: pixels whose neighborhood contains at least two true classes, excluding ignore labels. Our loss adds cross-entropy inside this band, weighted two, to standard hard-example cross-entropy. Because it uses ground truth only, missed edges get supervised. Only final_layer is trained: 150 thousand parameters, just 1.95 percent of the network. The trunk runs without gradients, batch norm stays frozen, and the D-branch head is decoupled. We train on native-scale crops so thin features stay sharp.
 
-**(Slide 6 — Offline results, ~35s)**
-Under an equal 25 percent budget, our pixel-gain model F achieves the best net pixel correction: 29 points per 100 selected pixels, beating entropy and error-risk baselines. However, boundary mIoU tells a different story. F reaches only 11.9 percent, below random selection at 13.9 percent and simple boundary-score ranking at 13.3 percent. Improving isolated pixels is not the same as repairing contour geometry.
+**(Slide 5 — Laptop cost and splits, ~25s)**
+On our 8-gigabyte laptop GPU, one epoch takes 102 seconds and four epochs take under seven minutes. At inference nothing changes: zero extra parameters and the same 19.2 millisecond latency. We split training images by city and sequence so nearby video frames never leak between sets, tuned only on 150 held-out images, and ran official validation once.
 
-**(Slide 7 — Structure gain and ranking, ~30s)**
-Adding neighbor-relation structure did not help. The average structure gain is negative, minus 0.25, because replacing a single pixel breaks agreement with its unchanged low-res neighbors. We swept its weight on dev, and larger values steadily lowered boundary mIoU. On the positive side, F's scores are well ranked: the top quintile yields nearly five times more net gain per point than the bottom quintile.
+**(Slide 6 — Main validation results, ~30s)**
+At the same 19.2 milliseconds, boundary mIoU rises from 25.17 to 25.65, thin-class boundary mIoU by 0.83 points, and thin-class mIoU from 71.98 to 72.37. Full mIoU dips just 0.05 from wall erosion. Under matched flip at 36.9 milliseconds, overall mIoU, boundary mIoU, and thin mIoU all rise together.
 
----
+**(Slide 7 — Paired gains, ~8s)**
+With recipes held fixed, boundary and thin gains stay consistent while the mIoU dip vanishes under flip.
 
-## Speaker 3 — Slides 8–10 (approx. 1:25–1:35, ~200 words)
-
-**(Slide 8 — Tile triggering, ~30s)**
-We then ran actual local high-resolution tiles of 320 by 320 pixels, each containing a 256 by 256 core block plus a 32-pixel context margin. We also retrained the selector on labels from real tile outputs, which gave a small accuracy gain but did not reduce block counts. Cropping loses context: tile predictions agree with full-image high-res predictions on only 94 percent of pixels. Worse, the positive-gain rule fires 25.4 out of 32 tiles per image, covering 149 percent of the full image area.
-
-**(Slide 9 — Latency, ~35s)**
-Latency measurements explain why local tiles do not speed anything up here. For 4-block inference, GPU tile inference takes only 26 milliseconds and low-resolution inference 63 milliseconds, but CPU feature extraction and tree scoring take 291 milliseconds. That is four times longer than simply running the full high-resolution network, which takes 70 milliseconds. Block-budget selection limits the tile count, but boundary mIoU stays around 10.8 percent.
-
-**(Slide 10 — Conclusions, ~25s)**
-In short, pixel gain can be predicted, but pointwise gains do not automatically improve contours or save wall time. Next steps are replacing CPU trees with a tiny GPU model and learning gains over contiguous segments rather than single pixels. Thank you for listening.
 
 ---
 
-### Timing & recording notes
-- Do not read every bullet off the slides; follow the spoken paragraphs above.
-- Keep pauses short (~0.3 s) at slide switches so the video stays under 4.5 minutes. If total playback exceeds 4:30, tighten Slide 5 or Slide 9 by 10 seconds.
-- Course rule: 4–4.5 minutes required, never exceed 5 minutes, and every team member must present.
+## Speaker 3 — Slides 8–10 (approx. 1:21, 190 words)
+
+**(Slide 8 — Ablations, ~35s)**
+Ablations on our held-out dev split explain why this works. Standard head fine-tuning gives a boundary gain of 0.88 points; adding ground-truth band supervision raises it to 1.34, and native-scale training pushes it to 1.49 with stronger thin-class gains. Narrower scale augmentation beats half-scale augmentation. We also tested clean negative controls: higher boundary weight, doubling thin-class weights, unfreezing the fusion module, and D-branch post-filtering all failed to help. That is why we kept the simplest recipe that actually moves the boundary metrics.
+
+**(Slide 9 — Qualitative and limitations, ~28s)**
+Green marks fixed pixels and red marks newly broken ones. The top rows show restored contours and local boundaries. The bottom row is a real failure mode: interior wall pixels erode into neighboring classes, explaining the wall and fence drop in single-pass inference. Also, stride-8 features give a two-pixel pole only a quarter of a feature cell, limiting very thin detail.
+
+**(Slide 10 — Conclusion, ~24s)**
+To conclude, a small supervision change inside PIDNet improves boundary and thin metrics at zero inference cost, and matched flip improves overall, boundary, and thin metrics together. Next steps are an interior-preserving wall loss, a higher-resolution branch for thin poles, and campus photo tests. Thank you.

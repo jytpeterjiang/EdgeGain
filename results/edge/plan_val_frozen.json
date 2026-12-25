@@ -1,0 +1,162 @@
+[
+  {
+    "tag": "Official_bil",
+    "ckpt": null,
+    "recipe": {
+      "flip": false,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "Official_bic",
+    "ckpt": null,
+    "recipe": {
+      "flip": false,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "Official_fbil",
+    "ckpt": null,
+    "recipe": {
+      "flip": true,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "Official_fbic",
+    "ckpt": null,
+    "recipe": {
+      "flip": true,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "Ours_StdFT_ms_bil",
+    "ckpt": "results/edge/finetune/H_std_lr1e3/epoch_4.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "Ours_StdFT_ms_bic",
+    "ckpt": "results/edge/finetune/H_std_lr1e3/epoch_4.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "Ours_StdFT_ms_fbil",
+    "ckpt": "results/edge/finetune/H_std_lr1e3/epoch_4.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "Ours_StdFT_ms_fbic",
+    "ckpt": "results/edge/finetune/H_std_lr1e3/epoch_4.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "Ours_CEband_ms_bil",
+    "ckpt": "results/edge/finetune/H_fonly_lb2_lr1e3/epoch_2.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "Ours_CEband_ms_bic",
+    "ckpt": "results/edge/finetune/H_fonly_lb2_lr1e3/epoch_2.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "Ours_CEband_ms_fbil",
+    "ckpt": "results/edge/finetune/H_fonly_lb2_lr1e3/epoch_2.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "Ours_CEband_ms_fbic",
+    "ckpt": "results/edge/finetune/H_fonly_lb2_lr1e3/epoch_2.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "Ours_CEband_nat_bil",
+    "ckpt": "results/edge/finetune/B2_native_scale_lb2/epoch_4.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "Ours_CEband_nat_bic",
+    "ckpt": "results/edge/finetune/B2_native_scale_lb2/epoch_4.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "Ours_CEband_nat_fbil",
+    "ckpt": "results/edge/finetune/B2_native_scale_lb2/epoch_4.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "Ours_CEband_nat_fbic",
+    "ckpt": "results/edge/finetune/B2_native_scale_lb2/epoch_4.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "Ours_CEband_sIoU_nat_bil",
+    "ckpt": "results/edge/finetune/B3_nat_ce1_siou2_6ep/epoch_6.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "Ours_CEband_sIoU_nat_bic",
+    "ckpt": "results/edge/finetune/B3_nat_ce1_siou2_6ep/epoch_6.pt",
+    "recipe": {
+      "flip": false,
+      "up_mode": "bicubic"
+    }
+  },
+  {
+    "tag": "Ours_CEband_sIoU_nat_fbil",
+    "ckpt": "results/edge/finetune/B3_nat_ce1_siou2_6ep/epoch_6.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bilinear"
+    }
+  },
+  {
+    "tag": "Ours_CEband_sIoU_nat_fbic",
+    "ckpt": "results/edge/finetune/B3_nat_ce1_siou2_6ep/epoch_6.pt",
+    "recipe": {
+      "flip": true,
+      "up_mode": "bicubic"
+    }
+  }
+]
