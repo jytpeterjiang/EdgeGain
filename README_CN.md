@@ -137,3 +137,4 @@
 - CamVid 数据集：[CamVid (Cambridge-Driving Labeled Video Database)（Kaggle）](https://www.kaggle.com/datasets/carlolepelaars/camvid)
 - 组内文档：[《PIDNet-S 边缘精修与局部高清推理｜组员指南》](<docs/cgh/PIDNet-S 边缘精修与局部高清推理｜组员指南.md>)、[《PIDNet-S 局部高清精修三种扩展方案》](docs/oyc/PIDNet-S局部高清精修三种扩展方案.md)、[《组员接入指南》](ONBOARDING.md)
 - SegFormer-B0 Cityscapes 权重（扩展方案 A 用）：[nvidia/segformer-b0-finetuned-cityscapes-1024-1024](https://huggingface.co/nvidia/segformer-b0-finetuned-cityscapes-1024-1024)
+- 报告草稿与幻灯片：[CVPR 报告 PDF](report/paper/main.pdf)（LaTeX 源码在 `report/paper/`）、[幻灯片 PDF](report/slides/slides.pdf)、[讲稿与时间分配](report/VIDEO_SCRIPT.md)

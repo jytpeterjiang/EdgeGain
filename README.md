@@ -141,3 +141,4 @@ Note: Since presentations are holistic, we won't assign percentages to the indiv
 - CamVid dataset: [CamVid (Cambridge-Driving Labeled Video Database) on Kaggle](https://www.kaggle.com/datasets/carlolepelaars/camvid)
 - Team docs: [Group Guide (PIDNet-S Semantic Edge Refinement & Local High-Res Inference)](<docs/cgh/PIDNet-S 边缘精修与局部高清推理｜组员指南.md>), [Three Extension Plans (A/B/C)](docs/oyc/PIDNet-S局部高清精修三种扩展方案.md), [Onboarding Guide](ONBOARDING.md)
 - SegFormer-B0 Cityscapes weights (for extension A): [nvidia/segformer-b0-finetuned-cityscapes-1024-1024](https://huggingface.co/nvidia/segformer-b0-finetuned-cityscapes-1024-1024)
+- Paper draft & slides: [CVPR report PDF](report/paper/main.pdf) (LaTeX source in `report/paper/`), [Slides PDF](report/slides/slides.pdf), [Speaker script](report/VIDEO_SCRIPT.md)

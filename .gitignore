@@ -241,3 +241,18 @@ AutoDL.txt
 # Datasets (any depth)
 
 data/
+# Experiment caches and NumPy arrays
+cache/
+*.npz
+
+# LaTeX build and preview artifacts
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.toc
+*.snm
+*.nav
+_preview/
+*.brf

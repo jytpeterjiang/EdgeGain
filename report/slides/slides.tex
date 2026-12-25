@@ -1,0 +1,176 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{Boadilla}
+\usecolortheme{default}
+\setbeamercolor{structure}{fg=blue!60!black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\usepackage{amsmath}
+\usepackage{graphicx}
+
+\title[PIDNet-S Edge Refinement]{Where Is High Resolution Worth Its Cost?}
+\subtitle{Expected-Gain Selection and Local Tile Refinement with PIDNet-S}
+\author[BNBU DLCV Team]{Peter Jiang \quad Devid \quad [Third Member]}
+\institute{DLCV Final Project \,\textbar\, Scene Segmentation}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+  \begin{center}
+    \small Frozen PIDNet-S $\cdot$ Cityscapes 19 classes $\cdot$ Selective local high-resolution inference
+  \end{center}
+\end{frame}
+
+\begin{frame}{Motivation: Why Not Always Use High Resolution?}
+\begin{columns}
+\column{0.56\textwidth}
+\begin{itemize}
+  \item Downscaling speeds up inference but loses thin poles, bike contours, and boundary alignment.
+  \item Full resolution is accurate everywhere --- yet most interior pixels are already correct at low resolution.
+  \item \textbf{Question:} Can a small model predict where switching to high-resolution predictions is worth it?
+\end{itemize}
+\column{0.42\textwidth}
+\centering
+\small
+\begin{tabular}{lcc}
+\hline
+Input & mIoU & B-mIoU \\
+\hline
+Low $512{\times}1024$ & 69.83\% & 9.32\% \\
+High $1024{\times}2048$ & \textbf{78.37\%} & \textbf{21.09\%} \\
+\hline
+\end{tabular}
+\vspace{0.6cm}
+
+\footnotesize{Measured on our fixed 100-image Cityscapes validation subset.}
+\end{columns}
+\vspace{0.5cm}
+\colorbox{blue!8}{\parbox{0.95\textwidth}{\small\textbf{Goal:} spend high-resolution computation only where it repairs errors, not where it introduces new ones.}}
+\end{frame}
+
+\begin{frame}{Pipeline Overview}
+\centering
+\includegraphics[width=\textwidth]{figs/fig_pipeline.png}
+\vspace{0.2cm}
+\begin{columns}
+\column{0.5\textwidth}
+\footnotesize \textbf{Candidate band:} $11\times11$ window with $\ge 2$ predicted classes ($r=5$).
+\column{0.5\textwidth}
+\footnotesize \textbf{4 low-res features:} entropy $U$, boundary head $B$, contour distance $d$, 5$\times$5 disagreement $a$.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Learning What to Replace}
+\begin{columns}
+\column{0.48\textwidth}
+\textbf{Pixel gain (group F):}
+\[ G_{\text{pixel}} = \mathbb{1}[\hat{y}_{\text{high}}{=}y] - \mathbb{1}[\hat{y}_{\text{low}}{=}y] \]
+\vspace{0.3cm}
+
+\textbf{Joint gain (group G):}
+\[ G_{\text{joint}} = (1-w)G_{\text{pixel}} + w G_{\text{struct}} \]
+$G_{\text{struct}}$: change in 4-neighbor relation errors after replacing only the center pixel ($w=0.3$).
+\column{0.48\textwidth}
+\begin{itemize}
+  \item Gradient-boosted trees (\texttt{HistGradientBoostingRegressor}) on low-resolution features only.
+  \item Budget: top 25\% of candidate band; positive-only variant picks $\hat{s}>0$.
+  \item Test-time selection never uses ground truth or high-res output.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Experimental Setup and Data Splits}
+\begin{itemize}
+  \item \textbf{Model:} official PIDNet-S Cityscapes weights (\texttt{PIDNet\_S\_Cityscapes\_val.pt}), frozen; verified 78.76\% mIoU on full val.
+  \item \textbf{Cityscapes 19 train IDs} (ignore 255). Images mapped from label IDs to train IDs.
+  \item \textbf{Splits:} grouped by (city, sequence) to prevent adjacent-frame leakage:
+    \begin{itemize}
+      \item \texttt{fit}: 100 training images (trees and calibration).
+      \item \texttt{dev}: 30 training images from disjoint sequences (parameter tuning).
+      \item \texttt{val}: fixed pre-registered 100-image subset of official val (every 5th sorted image; Frankfurt, Lindau, M\"unster).
+    \end{itemize}
+  \item \textbf{Hardware:} RTX 4060 Laptop GPU (8 GB); CPU scikit-learn tree scoring.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Result 1: Gain Trees Rank Pixel Gains, Not Contour mIoU}
+\begin{columns}
+\column{0.58\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figs/fig_methods_bar.png}
+\column{0.40\textwidth}
+\begin{itemize}
+  \item \textbf{F wins net gain:} 28.99 per 100 vs.\ 22.89 (entropy) and 26.50 (risk).
+  \item \textbf{But boundary mIoU lags:} F = 11.93\%, below random (13.94\%) and $B$ score ranking (13.33\%).
+  \item Point gains $\neq$ contour geometry.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Result 2: Structure Gain Hurts; Rankings Are Still Monotonic}
+\centering
+\includegraphics[width=0.96\textwidth]{figs/fig_combined_diagnostics.png}
+\vspace{0.1cm}
+\begin{itemize}
+  \footnotesize
+  \item Mean structure gain on candidates is \textbf{$-0.247$} (pixel gain $+0.184$): single-point swaps break neighbor agreement.
+  \item Dev sweep: larger $w$ monotonically lowers boundary mIoU; best dev weight is $w=0$.
+  \item Yet F's ranking works: actual net gain falls cleanly from 29.74 (top quintile) to 6.35 (bottom).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Result 3: Positive Gains Trigger Almost the Whole Image}
+\centering
+\includegraphics[width=0.96\textwidth]{figs/fig_qualitative_main.png}
+\vspace{0.1cm}
+\begin{columns}
+\column{0.5\textwidth}
+\footnotesize Local tiles agree with full high-res on only \textbf{93.72\%} of fit pixels (context loss).
+\column{0.5\textwidth}
+\footnotesize \texttt{gain\_positive} fires \textbf{25.4 / 32 tiles} (0\% skip rate) $\rightarrow$ 148.9\% input area.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Result 4: Latency Is Dominated by CPU Scoring, Not GPU Tiles}
+\begin{columns}
+\column{0.56\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figs/fig_quality_speed.png}
+\column{0.42\textwidth}
+\small Stage breakdown ($K=4$ blocks, mean):
+\begin{itemize}
+  \item Low-res forward: \textbf{62.8 ms}
+  \item CPU features + trees: \textbf{290.8 ms}
+  \item GPU local tiles: \textbf{25.6 ms}
+  \item Write-back: \textbf{2.8 ms}
+\end{itemize}
+\vspace{0.2cm}
+\small Full high-res pass alone: \textbf{70.1 ms}. Local $K{=}4$ takes \textbf{381.6 ms}.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Conclusions, Limitations, and Next Steps}
+\begin{columns}
+\column{0.48\textwidth}
+\textbf{What we learned}
+\begin{itemize}
+  \item Expected pixel gain is predictable and beats entropy/risk per selected point.
+  \item Structure labels (pointwise) do not improve contours.
+  \item Local tile inference on this pipeline cannot beat full-resolution latency.
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Limitations \& next steps}
+\begin{itemize}
+  \item Fixed 100-image val subset; stand-in extra test images instead of campus photos.
+  \item Replace GBDT with a tiny GPU MLP ($\sim$290 ms $\rightarrow$ ms-level scoring).
+  \item Learn segment-level rather than point-level structural gains; widen context margins.
+\end{itemize}
+\end{columns}
+\vspace{0.4cm}
+\begin{center}
+\Large Thank you! \quad \small Code: \texttt{boundary\_selector.py}, \texttt{local\_refine.py}
+\end{center}
+\end{frame}
+
+\end{document}

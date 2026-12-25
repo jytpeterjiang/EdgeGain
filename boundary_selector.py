@@ -88,8 +88,16 @@ def save_logits(path, low_logits, high_logits, hw, gt=None, boundary_logit=None,
 
 
 def band(a, radius):
-    """像素周围 (2r+1) x (2r+1) 窗口内至少有两类。"""
+    """像素周围 (2r+1) x (2r+1) 窗口内至少有两类（与 scipy maximum/minimum_filter 等价）。"""
     size = 2 * radius + 1
+    a = np.asarray(a)
+    if 0 <= a.min() and a.max() < 255:
+        import cv2
+        k = np.ones((size, size), np.uint8)
+        au = a.astype(np.uint8, copy=False)
+        mx = cv2.dilate(au, k, borderType=cv2.BORDER_REPLICATE)
+        mn = cv2.erode(au, k, borderType=cv2.BORDER_REPLICATE)
+        return mx != mn
     return maximum_filter(a, size, mode="nearest") != minimum_filter(a, size, mode="nearest")
 
 
@@ -169,7 +177,38 @@ def features(a, u, b, idx):
                             other / 24.0]).astype(np.float32)
 
 
-def training_rows(a, high, u, b, gt, radius, limit, rng):
+def structure_gain(a, high, gt, idx):
+    """只改中心像素时，中心与上下左右邻居的同类关系错误减少量 / 有效邻居数。
+
+    跳过图外邻居与 gt == 255 的邻居；中心点本身有效但没有有效邻居时记为 0。
+    """
+    if not len(idx):
+        return np.empty(0, dtype=np.float32)
+    a32, h32, g32 = (np.asarray(v, dtype=np.int32) for v in (a, high, gt))
+    pad_a = np.pad(a32, 1, mode='edge')
+    pad_h = np.pad(h32, 1, mode='edge')
+    pad_g = np.pad(g32, 1, constant_values=-1)
+    r, c = np.unravel_index(idx, a.shape)
+    rp, cp = r + 1, c + 1
+    total_err_before = np.zeros(len(idx), np.float32)
+    total_err_after = np.zeros(len(idx), np.float32)
+    n_valid = np.zeros(len(idx), np.float32)
+    for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        rn, cn = rp + dr, cp + dc
+        valid = pad_g[rn, cn] >= 0
+        gt_same = pad_g[rn, cn] == g32.ravel()[idx]
+        before_same = pad_a[rn, cn] == a32.ravel()[idx]
+        after_same = pad_a[rn, cn] == h32.ravel()[idx]
+        total_err_before += (valid & (before_same != gt_same)).astype(np.float32)
+        total_err_after += (valid & (after_same != gt_same)).astype(np.float32)
+        n_valid += valid.astype(np.float32)
+    out = np.zeros(len(idx), dtype=np.float32)
+    ok = n_valid > 0
+    out[ok] = (total_err_before[ok] - total_err_after[ok]) / n_valid[ok]
+    return out
+
+
+def training_rows(a, high, u, b, gt, radius, limit, rng, structure_weight=0.3):
     idx = np.flatnonzero(band(a, radius) & (gt != 255))
     n = len(idx)
     if n == 0:
@@ -180,21 +219,26 @@ def training_rows(a, high, u, b, gt, radius, limit, rng):
     y = gt.ravel()[idx]
     wrong = (a.ravel()[idx] != y).astype(np.float32)
     gain = wrong - (high.ravel()[idx] != y).astype(np.float32)
+    sgain = structure_gain(a, high, gt, idx)
+    joint = (1.0 - structure_weight) * gain + structure_weight * sgain
     # 每张图均匀抽样，按入样概率的倒数恢复不同图片的相对像素权重。
     weight = np.full(len(idx), n / len(idx), dtype=np.float64)
-    return features(a, u, b, idx), wrong, gain, weight
+    return features(a, u, b, idx), wrong, gain, weight, joint
 
 
-def fit_trees(x, wrong, gain, weight, seed=42):
+def fit_trees(x, wrong, gain, weight, joint=None, seed=42):
     """先验固定的模型复杂度。验证图片不用于拟合、选择轮数或早停。"""
     if len(x) == 0:
         raise ValueError("No valid edge pixels in fit images")
+    if joint is None:
+        joint = gain
     models = {}
     for name, cols, target in [
             ("risk_tree", [0, 1, 2, 3], wrong),
             ("gain_tree_ub", [0, 1], gain),
             ("gain_tree_no_b", [0, 2, 3], gain),
-            ("gain_tree", [0, 1, 2, 3], gain)]:
+            ("gain_tree", [0, 1, 2, 3], gain),
+            ("structure_gain_tree", [0, 1, 2, 3], joint)]:
         reg = HistGradientBoostingRegressor(
             loss="squared_error", max_iter=60, max_leaf_nodes=15,
             learning_rate=0.08, min_samples_leaf=40, l2_regularization=1.0,
@@ -231,17 +275,21 @@ def selections(a, u, b, radius, budgets, lookup, seed, source="B", models=None,
             forecasts["gain_tree_up"] = forecasts.pop("gain_tree_ub")
         scores.extend(forecasts.items())
         scores.append(("gain_positive", forecasts["gain_tree"]))
+        scores.append(("structure_positive", forecasts["structure_gain_tree"]))
         if export_scores is not None:
             gain_map = np.full(a.shape, np.nan, np.float64)
             gain_map.flat[idx] = forecasts["gain_tree"]
             export_scores["gain_score"] = gain_map
+            joint_map = np.full(a.shape, np.nan, np.float64)
+            joint_map.flat[idx] = forecasts["structure_gain_tree"]
+            export_scores["structure_gain_score"] = joint_map
     yield "low", 0., np.zeros_like(mask)
     yield "high", None, np.ones_like(mask)
     yield "all_band", 1., mask
     for method, score in scores:
         # 每种方法共用同一随机顺序处理并列，每张图的多个预算使用同一排序。
         order = idx if score is None else idx[np.argsort(-score.astype(float), kind="stable")]
-        if method == "gain_positive":
+        if method in ("gain_positive", "structure_positive"):
             # 按分数降序，移除末尾的非正点，不强行用满预算。
             order = order[:np.count_nonzero(score > 0)]
         for q in budgets:
@@ -274,7 +322,9 @@ def stats(a, high, gt, selected, classes, width, fixed):
 
 def fixed_masks(gt, width, c):
     valid = gt != 255
-    safe = ~maximum_filter(~valid, size=2*width+1, mode="nearest")
+    import cv2
+    k = np.ones((2 * width + 1, 2 * width + 1), np.uint8)
+    safe = cv2.dilate((~valid).astype(np.uint8), k, borderType=cv2.BORDER_REPLICATE) == 0
     ground = band(gt, width) & safe
     return valid, safe, ground, hist(gt[valid], c), hist(gt[ground], c)
 
@@ -333,16 +383,17 @@ def run(args):
     for path in fit:
         data = read(path, args.classes, args.proxy)
         fit_one(table, *data, args.radius)
-        row = training_rows(*data, args.radius, args.max_samples, sample_rng)
+        row = training_rows(*data, args.radius, args.max_samples, sample_rng,
+                            args.structure_weight)
         if row is not None:
             rows.append(row)
     if not rows:
         raise ValueError("No valid edge pixels in fitting split")
-    x, wrong, gain, weight = [np.concatenate(items) for items in zip(*rows)]
+    x, wrong, gain, weight, joint = [np.concatenate(items) for items in zip(*rows)]
     del rows
     np.savez_compressed(root/"fit_rows.npz", x=x, wrong=wrong, gain=gain, weight=weight,
-                        seed=args.seed, source=source, radius=args.radius)
-    models = fit_trees(x, wrong, gain, weight, args.seed)
+                        joint=joint, seed=args.seed, source=source, radius=args.radius)
+    models = fit_trees(x, wrong, gain, weight, joint, args.seed)
     print("Training examples by label:", dict(zip(["-1","0","+1"],
           np.bincount((gain+1).astype(int),minlength=3).tolist())))
     if not np.any(gain):
@@ -374,7 +425,8 @@ def run(args):
                 totals[key] = totals.get(key, 0) + s
                 individual.append(dict(image=path.stem, method=method, band_fraction=q,
                                        band_size=int(region.sum()), **metrics(s)))
-            if export and method in ("entropy", "gain_U"+source, "gain_tree", "gain_positive"):
+            if export and method in ("entropy", "gain_U"+source, "gain_tree", "gain_positive",
+                                     "structure_gain_tree", "structure_positive"):
                 key = f"{method}_{q:g}"
                 samples[key + "_mask"] = sel
                 samples[key] = np.where(sel, high, a)
@@ -444,10 +496,23 @@ def self_test():
             assert not (sel & ~band(a,2)).any()
         if m == "gain_tree" and q == .25:
             assert (sel == (b > .9)).all()
-        if m == "gain_positive":
+        if m in ("gain_positive", "structure_positive"):
             assert sel.sum() <= round(q*40)
     for m, _, sel in selections(y*0, u, b, 2, [.25], rates(t), 12, models=trees):
         assert m == "high" or not sel.any()
+    # 组员指南 5.2 的手算例子：GT = 车*6 路*2，Low = 车*3 路*5。
+    y1 = np.array([[0, 0, 0, 0, 0, 0, 1, 1]])
+    a1 = np.array([[0, 0, 0, 1, 1, 1, 1, 1]])
+    h4 = np.array([[0, 0, 0, 0, 1, 1, 1, 1]])
+    h5 = np.array([[0, 0, 0, 1, 0, 1, 1, 1]])
+    sg4 = structure_gain(a1, h4, y1, np.array([3]))[0]
+    sg5 = structure_gain(a1, h5, y1, np.array([4]))[0]
+    assert np.isclose(sg4, 0.0) and np.isclose(sg5, -1.0)
+    j4 = 0.7 * 1.0 + 0.3 * sg4
+    j5 = 0.7 * 1.0 + 0.3 * sg5
+    assert np.isclose(j4, 0.7) and np.isclose(j5, 0.4)
+    # 无有效邻居与忽略邻居的处理
+    assert structure_gain(np.zeros((1,1),int), np.ones((1,1),int), np.array([[0]]), np.array([0]))[0] == 0.0
     print("Synthetic checks passed. No real model inference was run.")
 
 
@@ -465,6 +530,8 @@ def main():
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--examples", type=int, default=3)
     p.add_argument("--budgets", type=float, nargs="+", default=[.25])
+    p.add_argument("--structure-weight", type=float, default=0.3,
+                   help="weight of structure gain in joint gain label (default 0.3)")
     p.add_argument("--proxy", action="store_true", help="Use contour proximity, not the D head")
     p.add_argument("--self-test", action="store_true")
     a = p.parse_args()
