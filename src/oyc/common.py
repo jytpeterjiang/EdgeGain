@@ -18,6 +18,7 @@ import boundary_selector as bs
 WEIGHTS = Path(os.getenv('WEIGHTS', ROOT / 'weights')).resolve()
 DATA = Path(os.getenv('CITYSCAPES', ROOT / 'data')).resolve()
 PID = Path(os.getenv('PID_WEIGHTS', WEIGHTS / 'PIDNet_S_Cityscapes_val.pt'))
+L_PID = Path(os.getenv('PIDNET_L_WEIGHT', REPO.parent / 'inputs' / 'PIDNet_L_Cityscapes_val.pt')).resolve()
 SEG = Path(os.getenv('SEG_WEIGHTS', WEIGHTS / 'segformer-b0'))
 CLASSES = "road,sidewalk,building,wall,fence,pole,traffic light,traffic sign,vegetation,terrain,sky,person,rider,car,truck,bus,train,motorcycle,bicycle".split(',')
 LUT = np.full(256,255,np.uint8)
@@ -61,6 +62,17 @@ def pidnet(path=PID):
     model.load_state_dict({k:v for k,v in sd.items() if k in wanted},strict=True)
     return model.eval().to(DEVICE)
 
+def pidnet_large(path=L_PID):
+    """Official PIDNet-L (Val checkpoint); used only as a training-time teacher."""
+    model = PIDNet(m=3,n=4,num_classes=19,planes=64,ppm_planes=112,head_planes=256,augment=True)
+    sd = torch.load(path,map_location='cpu',weights_only=True)
+    if isinstance(sd, dict) and 'state_dict' in sd:
+        sd = sd['state_dict']
+    sd = {k.removeprefix('module.').removeprefix('model.'):v for k,v in sd.items()}
+    wanted = model.state_dict()
+    model.load_state_dict({k:v for k,v in sd.items() if k in wanted},strict=True)
+    return model.eval().to(DEVICE)
+
 def segformer():
     from transformers import SegformerConfig, SegformerForSemanticSegmentation
     cfg = SegformerConfig.from_json_file(str(SEG/'config.json'))
@@ -82,7 +94,10 @@ def pairs(split,n=None):
     edge = split.startswith('edge_')
     key = 'val' if split=='val100' else split
     part = 'val' if key=='val' else 'train'
-    paths = read_json(REPO/'results'/('edge/splits.json' if edge else 'splits.json'))[key]
+    if split in ('edge_train_r2', 'edge_dev3'):
+        paths = read_json(REPO/'results/edge/splits_r2.json')[split]
+    else:
+        paths = read_json(REPO/'results'/('edge/splits.json' if edge else 'splits.json'))[key]
     if split=='val100':
         paths = paths[::5]
     if n is not None and not 1 <= n <= len(paths):

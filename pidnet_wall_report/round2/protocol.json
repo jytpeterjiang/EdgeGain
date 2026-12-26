@@ -1,0 +1,62 @@
+{
+  "protocol_id": "round2_weighted_distillation_v1",
+  "frozen_before_candidate_training": true,
+  "split_file": "results/edge/splits_r2.json",
+  "splits": {
+    "train": "edge_train_r2",
+    "development": "edge_dev3",
+    "final_reporting_only": "val"
+  },
+  "split_seed": 20261226,
+  "split_summary": {
+    "train_images": 2675,
+    "dev_images": 150,
+    "dev_wall_images": 50,
+    "dev_wall_pixels": 1627931,
+    "dev_sequences": 150,
+    "overlap_train_dev_paths": 0,
+    "overlap_train_dev_sequences": 0
+  },
+  "hypothesis": "The round-1 edge-weighted boundary fine-tune moved probability mass away from classes that lost IoU (notably wall, fence and bus). Redistributing the existing all-class interior teacher-distillation loss by class may recover wall/fence without changing the boundary metric much. The test is restricted to changing distillation pixel weights; backbone, teacher, selection mask, temperature, beta, augmentations, optimizer and schedule are held fixed.",
+  "training": {
+    "initialization": "official PIDNet_S_Cityscapes_val.pt",
+    "trainable": "official classification head only (150419 parameters)",
+    "epochs": 4,
+    "batch_size": 4,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0005,
+    "band_r_train": 4,
+    "edge_weight": 2.0,
+    "distillation_temperature": 2.0,
+    "distillation_mask": "valid label, outside ground band r=4, 9x9 neighbourhood has no ignore, official teacher argmax == ground truth label",
+    "distillation_classes": "all 19 classes (not wall-only)",
+    "seed_set": [42, 43, 44]
+  },
+  "groups": {
+    "B0": {"beta": 0.0, "weight_mode": "none", "description": "matched no-distillation control with edge_weight=2"},
+    "U2": {"beta": 2.0, "weight_mode": "uniform", "description": "round-1-style uniform all-class distillation"},
+    "CB": {"beta": 2.0, "weight_mode": "class_balanced", "description": "w_c proportional to N_c^-0.5, where N_c is the number of eligible pixels for class c in the current batch; weighted loss is sum(w_i*KL_i)/sum(w_i)"},
+    "TW": {"beta": 2.0, "weight_mode": "targeted", "description": "w_wall=w_fence=2 and 1 for the other 17 classes; weighted loss is sum(w_i*KL_i)/sum(w_i)"}
+  },
+  "selection": {
+    "data": "edge_dev3 only",
+    "aggregation": "per-metric mean over all three seeds",
+    "criteria_all_required": [
+      "mean wall inner error rate is lower than matched B0",
+      "mean fence IoU is higher than matched B0",
+      "mean full mIoU is at least matched B0",
+      "mean boundary mIoU is at least matched B0 minus 0.001 absolute",
+      "at least 2 of 3 seeds have lower wall inner error rate than their matched B0 seed",
+      "at least 2 of 3 seeds have higher fence IoU than their matched B0 seed"
+    ],
+    "candidate_priority": "if several pass, lowest mean wall inner error rate, then highest mean fence IoU, then highest mean mIoU, then group order CB, TW, U2",
+    "none_passes": "no new candidate is selected; do not tune on dev3 within this round; keep the round-1 native_2 main model",
+    "no_post_hoc_weight_changes": true,
+    "validation_use": "val (500 images) is evaluated once after dev3 selection only, for reporting; it was inspected in round 1, so this is not a confirmatory holdout and does not feed back into selection or tuning"
+  },
+  "reporting": {
+    "per_candidate_metrics": ["mIoU", "boundary_mIoU", "thin_boundary_mIoU", "wall_iou", "boundary_wall_iou", "fence_IoU", "inner_error_rate", "outer_error_rate"],
+    "also_report": ["all three seeds individually", "matched B0 per seed", "wall inner errors", "fence per-class IoU", "confidence intervals or ranges across seeds"],
+    "notes": "The three seeds have different deterministic crop/shuffle and head-init streams. Do not compare standard errors with n=3 as if they were a large sample; report full per-seed values."
+  }
+}

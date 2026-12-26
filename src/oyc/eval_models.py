@@ -43,7 +43,7 @@ def _confusion(gt, pred):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", choices=["edge_dev", "val", "edge_train", "val100"], required=True)
+    ap.add_argument("--split", choices=["edge_dev", "edge_dev3", "val", "edge_train", "val100"], required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--head", action="append", required=True,
                     help="name or name=/path/to/head_state_dict.pt; name 'official' is the official head")

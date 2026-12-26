@@ -21,14 +21,18 @@ usage() {
 Usage:
   bash reproduce.sh                # same as --check (read-only)
   bash reproduce.sh --check        # verify MANIFEST + print the locked result
-  bash reproduce.sh --out NEWDIR   # train/evaluate everything into a new directory
+  bash reproduce.sh --out NEWDIR   # train/evaluate the Round-1 pipeline into a new directory
 
 --out refuses to overwrite an existing path. Prerequisites: the server work tree at
-$WORK/repo (Git commit a748d0c + the 7 untracked scripts in source/src/oyc), the
+$WORK/repo on branch oyc-wall-reproduction (the Round-1 scripts are also archived
+under source/src/oyc), the
 Cityscapes train/val data, the official checkpoint at $WORK/weights/PIDNet_S_Cityscapes_val.pt,
 and the provided archived head in weights/provided_oyc_native_2_ep4.pt.
 The bundled source/ directory is an ARCHIVE for inspection; common.py resolves data
 and reference code relative to its own location, so use $WORK/repo for execution.
+--out reproduces the Round-1 selection/final-val pipeline only. Round2 is archived
+under round2/ and is covered by --check; see 第二轮_加权蒸馏实验报告.md for its
+12-run protocol and source scripts. Do not mix the two protocols.
 EOF
 }
 
@@ -59,6 +63,9 @@ required = [
     "dev_groups.json", "five_ids.json", "final_metrics.json", "dev_summary.csv",
     "补充核验_旧权重与五图名单.md", "legacy_edge_primary_val/summary.csv",
     "legacy_edge_primary_val/legacy_five_verification.json",
+    "第二轮_加权蒸馏实验报告.md", "round2/protocol.json", "round2/splits_r2.json",
+    "round2/selection_dev3.json", "round2/dev3/summary.csv", "round2/val/summary.csv",
+    "round2/figures/round2_dev3_selection.png", "round2/figures/round2_val_metrics.png",
     "figures/final_metrics.png", "figures/group_inner_error_rate.png",
     "figures/five_01_lindau_000047_000019.png",
     "configs/B_beta2_w2/config.json", "weights/native_2_ep4.pt",
@@ -77,11 +84,20 @@ assert len(rows) == 5
 sup = json.loads((r / "legacy_edge_primary_val/legacy_five_verification.json").read_text(encoding="utf-8"))
 assert sup["same_image_set"] is True
 assert sup["legacy_top5_sum_net_new_wrong"] == 167138
+r2sel = json.loads((r / "round2/selection_dev3.json").read_text(encoding="utf-8"))
+assert r2sel["selected"] == "U2"
+assert len(r2sel["qualified"]) == 3
+r2val = {x["model"]: x for x in csv.DictReader((r / "round2/val/summary.csv").open(encoding="utf-8-sig"))}
+assert len(r2val) == 13
 print("CHECK_OK files=MANIFEST entries=%d" % sum(1 for _ in open(r / "MANIFEST.sha256")))
 print("SELECTION: selected=%s exploratory=%s qualified=%s" % (
     sel["selected"], sel["exploratory"], sel["qualified_candidates"]))
 print("LEGACY_FIVE_CHECK: same_image_set=%s legacy_top5_net=%s" % (
     sup["same_image_set"], sup["legacy_top5_sum_net_new_wrong"]))
+print("ROUND2_SELECTION: selected=%s qualified=%s" % (r2sel["selected"], ",".join(r2sel["qualified"])))
+print("ROUND2_VAL: B0_s42 inner=%.4f%% U2_s42 inner=%.4f%%" % (
+    100 * float(r2val["B0_s42"]["inner_error_rate"]),
+    100 * float(r2val["U2_s42"]["inner_error_rate"])))
 print("FINAL VAL SUMMARY (percent):")
 for x in rows:
     print("  %-18s mIoU=%8.4f boundary=%7.4f thin-boundary=%7.4f "
