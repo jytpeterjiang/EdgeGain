@@ -1,0 +1,53 @@
+{
+  "B0": {
+    "checks": {},
+    "mIoU": 0.8663011690797596,
+    "boundary_mIoU": 0.28300820743387023,
+    "fence_iou": 0.8205026186274781,
+    "inner_error_rate": 0.05513726418829342
+  },
+  "U2": {
+    "checks": {
+      "mean_inner_error_lower": true,
+      "mean_fence_iou_higher": true,
+      "mean_miou_not_lower": true,
+      "mean_boundary_within_0.001": true,
+      "inner_lower_in_at_least_2_of_3": true,
+      "fence_higher_in_at_least_2_of_3": true
+    },
+    "mIoU": 0.8666917614689104,
+    "boundary_mIoU": 0.28284194257670947,
+    "fence_iou": 0.8227818565692844,
+    "inner_error_rate": 0.05438019446018571
+  },
+  "CB": {
+    "checks": {
+      "mean_inner_error_lower": true,
+      "mean_fence_iou_higher": true,
+      "mean_miou_not_lower": true,
+      "mean_boundary_within_0.001": true,
+      "inner_lower_in_at_least_2_of_3": true,
+      "fence_higher_in_at_least_2_of_3": true
+    },
+    "mIoU": 0.8668049634921088,
+    "boundary_mIoU": 0.2824398766366044,
+    "fence_iou": 0.8238034224427123,
+    "inner_error_rate": 0.0546810365947649
+  },
+  "TW": {
+    "checks": {
+      "mean_inner_error_lower": true,
+      "mean_fence_iou_higher": true,
+      "mean_miou_not_lower": true,
+      "mean_boundary_within_0.001": true,
+      "inner_lower_in_at_least_2_of_3": true,
+      "fence_higher_in_at_least_2_of_3": true
+    },
+    "mIoU": 0.8667399725331478,
+    "boundary_mIoU": 0.2828628559931076,
+    "fence_iou": 0.82320791115943,
+    "inner_error_rate": 0.05445590143299647
+  }
+}
+QUALIFIED ['U2', 'TW', 'CB']
+SELECTED U2

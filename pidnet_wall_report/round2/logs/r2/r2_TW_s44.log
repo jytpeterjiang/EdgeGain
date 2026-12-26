@@ -1,0 +1,100 @@
+NVIDIA GeForce RTX 4090 2.5.1+cu124 12.4
+{
+  "group": "TW",
+  "edge_weight": 2.0,
+  "beta": 2.0,
+  "distillation_temperature": 2.0,
+  "weight_mode": "targeted",
+  "distill_weight_formula": "w_wall=w_fence=2, others=1; sum(w_i KL_i)/sum(w_i)",
+  "augment": false,
+  "distill_selection": "valid & ~gt_band(y,4) & all(non-ignore in 9x9) & official_argmax==y",
+  "seed": 44,
+  "epochs": 4,
+  "batch_size": 4,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0005,
+  "momentum": 0.9,
+  "nesterov": true,
+  "band_r_train": 4,
+  "crop": 1024,
+  "horizontal_flip": true,
+  "protocol": "round2_weighted_distillation_v1",
+  "protocol_sha256": "9d6624c2791dad60a5e14912af19410d5fb561d0482dd97a13b02a42981acb36",
+  "split_manifest_sha256": "136d67ef68ba8bb0b576c4a9a6031540ee7272ddacf9636597c43a3c2d0e6b7f",
+  "train_split": "edge_train_r2",
+  "dev_split": "edge_dev3",
+  "train_size": 2675,
+  "dev_size_checked": 150,
+  "val_used": false,
+  "official_weight": "/root/autodl-tmp/pidnet_wall/weights/PIDNet_S_Cityscapes_val.pt",
+  "official_weight_sha256": "b51aa935bdb64a0779d776f38267fd49f7cce59413910abbbf0a74934b3d7c01",
+  "official_head_sha256": "32a228865ef421eddddd0db650f4daef0264e72b396e309ca4c14a654d1bb3c1",
+  "schedule_digest_sha256": "cc31e3ba5149cafdb24db25f869b175affaca07d1f19a6c443fc126106427e0d",
+  "torch": "2.5.1+cu124",
+  "cuda": "12.4",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "git_head": "74ca439edbf6e6cd8df732504bdb89ea88574683",
+  "git_status": [
+    " M src/oyc/common.py",
+    " M src/oyc/eval_models.py",
+    "?? r2_split_proposal.json",
+    "?? results/edge/r2_protocol.json",
+    "?? results/edge/splits_r2.json",
+    "?? src/oyc/eval_large_teacher.py",
+    "?? src/oyc/r2_freeze_split.py",
+    "?? src/oyc/r2_inspect.py",
+    "?? src/oyc/r2_inspect_train.py",
+    "?? src/oyc/r2_make_split_proposal.py",
+    "?? src/oyc/r2_sample_dev.py",
+    "?? src/oyc/select_r2.py",
+    "?? src/oyc/train_weighted_r2.py"
+  ],
+  "command": [
+    "src/oyc/train_weighted_r2.py",
+    "--group",
+    "TW",
+    "--seed",
+    "44",
+    "--workers",
+    "2",
+    "--out",
+    "/root/autodl-tmp/pidnet_wall/runs/r2_TW_s44"
+  ],
+  "smoke": false,
+  "workers": 2,
+  "started_at": "2026-12-26T21:10:44+08:00",
+  "checkpoint": "final_head.pt"
+}
+group=TW seed=44 epoch=1 step=1/668 loss=1.626568 lr=0.001000 elapsed=1.3s
+group=TW seed=44 epoch=1 step=100/668 loss=1.697453 lr=0.000967 elapsed=22.3s
+group=TW seed=44 epoch=1 step=200/668 loss=1.689254 lr=0.000933 elapsed=43.4s
+group=TW seed=44 epoch=1 step=300/668 loss=1.687708 lr=0.000899 elapsed=64.6s
+group=TW seed=44 epoch=1 step=400/668 loss=1.686139 lr=0.000865 elapsed=86.0s
+group=TW seed=44 epoch=1 step=500/668 loss=1.683353 lr=0.000830 elapsed=107.4s
+group=TW seed=44 epoch=1 step=600/668 loss=1.684001 lr=0.000796 elapsed=128.3s
+EPOCH_DONE {"epoch": 1, "steps": 668, "mean_total_loss": 1.685092188997897, "mean_base_loss": 1.6776498438355452, "mean_distill_extra": 0.0037211727823862725, "last_lr": 0.0007722361550401241, "elapsed_seconds": 142.8977130278945}
+group=TW seed=44 epoch=2 step=1/668 loss=1.584938 lr=0.000772 elapsed=143.6s
+group=TW seed=44 epoch=2 step=100/668 loss=1.673422 lr=0.000737 elapsed=164.8s
+group=TW seed=44 epoch=2 step=200/668 loss=1.674399 lr=0.000703 elapsed=186.2s
+group=TW seed=44 epoch=2 step=300/668 loss=1.676827 lr=0.000667 elapsed=207.3s
+group=TW seed=44 epoch=2 step=400/668 loss=1.681133 lr=0.000632 elapsed=228.7s
+group=TW seed=44 epoch=2 step=500/668 loss=1.681215 lr=0.000597 elapsed=250.1s
+group=TW seed=44 epoch=2 step=600/668 loss=1.678943 lr=0.000561 elapsed=271.1s
+EPOCH_DONE {"epoch": 2, "steps": 668, "mean_total_loss": 1.6790433117372547, "mean_base_loss": 1.6714401466403892, "mean_distill_extra": 0.0038015830639364966, "last_lr": 0.0005362477193018414, "elapsed_seconds": 285.7030080333352}
+group=TW seed=44 epoch=3 step=1/668 loss=1.753948 lr=0.000536 elapsed=286.4s
+group=TW seed=44 epoch=3 step=100/668 loss=1.671075 lr=0.000500 elapsed=307.6s
+group=TW seed=44 epoch=3 step=200/668 loss=1.678317 lr=0.000463 elapsed=329.0s
+group=TW seed=44 epoch=3 step=300/668 loss=1.675082 lr=0.000427 elapsed=350.0s
+group=TW seed=44 epoch=3 step=400/668 loss=1.673997 lr=0.000389 elapsed=371.4s
+group=TW seed=44 epoch=3 step=500/668 loss=1.671654 lr=0.000352 elapsed=391.1s
+group=TW seed=44 epoch=3 step=600/668 loss=1.671481 lr=0.000314 elapsed=407.5s
+EPOCH_DONE {"epoch": 3, "steps": 668, "mean_total_loss": 1.6722577108951386, "mean_base_loss": 1.665218666998926, "mean_distill_extra": 0.0035195226821501903, "last_lr": 0.0002875614716757427, "elapsed_seconds": 418.91820704191923}
+group=TW seed=44 epoch=4 step=1/668 loss=1.623886 lr=0.000287 elapsed=419.5s
+group=TW seed=44 epoch=4 step=100/668 loss=1.661987 lr=0.000249 elapsed=436.1s
+group=TW seed=44 epoch=4 step=200/668 loss=1.669664 lr=0.000209 elapsed=452.9s
+group=TW seed=44 epoch=4 step=300/668 loss=1.671078 lr=0.000168 elapsed=469.3s
+group=TW seed=44 epoch=4 step=400/668 loss=1.674335 lr=0.000127 elapsed=486.1s
+group=TW seed=44 epoch=4 step=500/668 loss=1.673717 lr=0.000083 elapsed=502.8s
+group=TW seed=44 epoch=4 step=600/668 loss=1.673992 lr=0.000037 elapsed=519.2s
+EPOCH_DONE {"epoch": 4, "steps": 668, "mean_total_loss": 1.6750112788049047, "mean_base_loss": 1.668951707507322, "mean_distill_extra": 0.003029784996830719, "last_lr": 8.238481894020807e-07, "elapsed_seconds": 530.334308385849}
+TRAIN_DONE TW elapsed=530.4s head_sha256=5da0069c30a73ef80b9691ab2c5e9ea1ba3677a49aef1f03059c7032e4a8d144

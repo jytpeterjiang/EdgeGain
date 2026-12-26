@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/root/autodl-tmp/pidnet_wall/repo/src/oyc/train_weighted_r2.py", line 502, in <module>
+    _self_test()
+  File "/root/autodl-tmp/pidnet_wall/repo/src/oyc/train_weighted_r2.py", line 264, in _self_test
+    assert len(torch.unique(labels_div)) >= 2
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
