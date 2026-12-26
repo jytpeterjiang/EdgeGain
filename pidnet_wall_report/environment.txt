@@ -1,0 +1,258 @@
+PIDNet-S wall-class segmentation experiment — final environment snapshot
+Captured on AutoDL server: 2026-12-26 18:16:19 +08:00
+Report root on server: /root/autodl-tmp/pidnet_wall/pidnet_wall_report
+
+[host and runtime]
+host: autodl-container-a54d4c9bab-4907350b (AutoDL Beijing B; instance a54d4c9bab-4907350b)
+OS: Ubuntu 22.04.4 LTS, kernel 5.15.0-78-generic, x86_64, glibc 2.35
+GPU: 1 x NVIDIA GeForce RTX 4090, 24564 MiB, driver 580.76.05
+CPU / memory: nproc = 128 (environment cap via OMP/OPENBLAS=4); MemTotal ~1.0 TiB; data disk /root/autodl-tmp 50G (9.4G used at capture)
+Python: 3.12.3 in /root/autodl-tmp/pidnet_wall/venv
+PyTorch: 2.5.1+cu124, CUDA 12.4; torch.cuda.is_available() True
+OpenCV: 4.11.0; NumPy: 1.26.4; SciPy: 1.15.2; scikit-learn: 1.6.1
+Repo HEAD while all experiments ran: a748d0c6cb8daa80932becbcbc0149bab23f5709 (branch oyc)
+Local checkout later fast-forwarded; this snapshot came from the server checkout still at a748d0c.
+New OYC scripts on server are untracked (no commit/PR was made):
+  src/oyc/build_report_data.py, diagnose_wall.py, eval_models.py, lock_dev_protocol.py,
+  render_figures.py, select_model.py, train_generalization.py
+
+[env.sh]
+export WORK=/root/autodl-tmp/pidnet_wall
+export REPO_DIR=$WORK/repo
+export CITYSCAPES=$WORK/data
+export WEIGHTS=$WORK/weights
+export OMP_NUM_THREADS=4
+export OPENBLAS_NUM_THREADS=4
+export PYTHONPATH=$REPO_DIR/src:$REPO_DIR/src/oyc
+export PATH=/root/miniconda3/bin:$PATH
+
+[data]
+Cityscapes: $WORK/data/leftImg8bit and $WORK/data/gtFine, RGB + gtFine_labelIds read with
+common.read LUT. Splits: train 2,975 pairs; edge_train 2,825; edge_dev 150; val 500.
+Official checkpoint: $WORK/weights/PIDNet_S_Cityscapes_val.pt
+SHA-256: b51aa935bdb64a0779d776f38267fd49f7cce59413910abbbf0a74934b3d7c01
+User-provided archived native_2 head: $WORK/inputs/provided_oyc_native_2_ep4.pt
+SHA-256: 5b474ac3a73633bdcdd568cc599e17677c99a29d53fca3bfd8966dcbbc316e76
+
+[trained head weights (all in weights/ of this bundle, sha256sum output)]
+b51aa935bdb64a0779d776f38267fd49f7cce59413910abbbf0a74934b3d7c01  PIDNet_S_Cityscapes_val.pt
+5b474ac3a73633bdcdd568cc599e17677c99a29d53fca3bfd8966dcbbc316e76  provided_oyc_native_2_ep4.pt
+4985c774b30a1b12cb60bb90e4c3dc372fa76e9053fa63c075679aabce6b7831  native_0_ep4.pt
+f8f3613192df512fffc6f3451a8f19fa31f516e573144329668148cb842d2842  native_2_ep4.pt
+8a5fe8630b37d6c5f6cddc13cdb2e58d908ff79e7cd377925767c2327ea1f4db  A_w1.pt
+e9808e9abac72dcccd99788f793e8f0a8e4709ee535ee1c62598abea1a565246  B_beta05_w2.pt
+c6459300d8e9468347360e24655f3e7da075d5d9ea24b05d757a9d0be6193dbb  B_beta1_w2.pt
+7cd90010edb9e233ccff2b135797e7060900c3d67bf9cfe7a701ba4783ed2249  B_beta2_w2.pt
+eae3fc639058f8267df92dfac18285219d92b6498462fd0348ff0b04848a6b66  C_aug_w2.pt
+
+
+[artifact timing recorded in run_info.json / config.json / logs]
+- init_env finished: 2026-12-26T16:45:48.824530194+08:00
+- baseline train base_42: started 2026-12-26T17:11 (log), 4 epochs; official+native0+native2 val evaluated.
+- baseline val eval retry1: started 17:27, finished 17:34:52 (500 images, 4 heads).
+- five candidates queue: started 17:20:59, finished 17:41:18 (A_w1 -> B_beta05_w2 -> B_beta1_w2 -> B_beta2_w2 -> C_aug_w2).
+- dev eval (8 heads, 150 images): finished 17:47:15.
+- selection.json locked at 17:48:03; final val (4 heads, 500 images) started 17:48, finished 17:54:33.
+- report builder finished 17:54; figure render completed 17:57.
+See logs/ and configs/*/run_info.json for the authoritative timestamps and commands.
+The exact command-line invocations are also stored in each run_info.json; candidate config.json files include schedule digest and head hashes.
+
+[captured command output]
+captured_at=2026-12-26T18:16:19+08:00
+a748d0c6cb8daa80932becbcbc0149bab23f5709
+?? src/oyc/build_report_data.py
+?? src/oyc/diagnose_wall.py
+?? src/oyc/eval_models.py
+?? src/oyc/lock_dev_protocol.py
+?? src/oyc/render_figures.py
+?? src/oyc/select_model.py
+?? src/oyc/train_generalization.py
+Linux autodl-container-a54d4c9bab-4907350b 5.15.0-78-generic #85-Ubuntu SMP Fri Jul 7 15:25:09 UTC 2023 x86_64 x86_64 x86_64 GNU/Linux
+PRETTY_NAME="Ubuntu 22.04.4 LTS"
+NAME="Ubuntu"
+VERSION_ID="22.04"
+VERSION="22.04.4 LTS (Jammy Jellyfish)"
+128
+               total        used        free      shared  buff/cache   available
+Mem:           1.0Ti        59Gi       185Gi        21Gi       762Gi       919Gi
+/dev/md0         50G  9.4G   41G  19% /root/autodl-tmp
+NVIDIA GeForce RTX 4090, 24564 MiB, 580.76.05
+python 3.12.3
+torch 2.5.1+cu124 cuda 12.4 avail True
+cv2 4.11.0 numpy 1.26.4 scipy 1.15.2 sklearn 1.6.1
+TORCH_CUDA=
+
+[pip freeze of the venv — environment.txt before report bundle]
+absl-py==2.1.0
+anaconda-anon-usage @ file:///croot/anaconda-anon-usage_1710965072196/work
+anyio==4.6.2.post1
+archspec @ file:///croot/archspec_1709217642129/work
+argon2-cffi==23.1.0
+argon2-cffi-bindings==21.2.0
+arrow==1.3.0
+asttokens==2.4.1
+async-lru==2.0.4
+attrs==24.2.0
+babel==2.16.0
+beautifulsoup4==4.12.3
+bleach==6.2.0
+boltons @ file:///work/perseverance-python-buildout/croot/boltons_1698851177130/work
+Brotli @ file:///croot/brotli-split_1714483155106/work
+certifi @ file:///croot/certifi_1707229174982/work/certifi
+cffi @ file:///croot/cffi_1714483155441/work
+charset-normalizer @ file:///tmp/build/80754af9/charset-normalizer_1630003229654/work
+cloudpickle==3.1.3
+comm==0.2.2
+conda @ file:///croot/conda_1714403036266/work
+conda-content-trust @ file:///croot/conda-content-trust_1714483159009/work
+conda-libmamba-solver @ file:///croot/conda-libmamba-solver_1706733287605/work/src
+conda-package-handling @ file:///croot/conda-package-handling_1714483155348/work
+conda_package_streaming @ file:///work/perseverance-python-buildout/croot/conda-package-streaming_1698847176583/work
+contourpy==1.3.1
+cryptography @ file:///croot/cryptography_1714660666131/work
+cycler==0.12.1
+debugpy==1.8.9
+decorator==5.1.1
+defusedxml==0.7.1
+distro @ file:///croot/distro_1714488253808/work
+executing==2.1.0
+fastjsonschema==2.20.0
+filelock==3.16.1
+fonttools==4.55.0
+fqdn==1.5.1
+fsspec==2024.10.0
+grpcio==1.68.0
+h11==0.14.0
+httpcore==1.0.7
+httpx==0.27.2
+idna @ file:///croot/idna_1714398848350/work
+ipykernel==6.29.5
+ipython==8.29.0
+ipywidgets==8.1.5
+isoduration==20.11.0
+jedi==0.19.2
+Jinja2==3.1.4
+joblib==1.6.0
+json5==0.9.28
+jsonpatch @ file:///croot/jsonpatch_1714483231291/work
+jsonpointer==2.1
+jsonschema==4.23.0
+jsonschema-specifications==2024.10.1
+jupyter-events==0.10.0
+jupyter-lsp==2.2.5
+jupyter_client==8.6.3
+jupyter_core==5.7.2
+jupyter_server==2.14.2
+jupyter_server_terminals==0.5.3
+jupyterlab==4.3.1
+jupyterlab-language-pack-zh-CN==4.2.post3
+jupyterlab_pygments==0.3.0
+jupyterlab_server==2.27.3
+jupyterlab_widgets==3.0.13
+kiwisolver==1.4.7
+libmambapy @ file:///croot/mamba-split_1714483352891/work/libmambapy
+Markdown==3.7
+MarkupSafe==3.0.2
+matplotlib==3.9.2
+matplotlib-inline==0.1.7
+menuinst @ file:///croot/menuinst_1714510563922/work
+mistune==3.0.2
+mpmath==1.3.0
+nbclient==0.10.0
+nbconvert==7.16.4
+nbformat==5.10.4
+nest-asyncio==1.6.0
+networkx==3.4.2
+notebook_shim==0.2.4
+numpy==1.26.4
+nvidia-cublas-cu12==12.4.5.8
+nvidia-cuda-cupti-cu12==12.4.127
+nvidia-cuda-nvrtc-cu12==12.4.127
+nvidia-cuda-runtime-cu12==12.4.127
+nvidia-cudnn-cu12==9.1.0.70
+nvidia-cufft-cu12==11.2.1.3
+nvidia-curand-cu12==10.3.5.147
+nvidia-cusolver-cu12==11.6.1.9
+nvidia-cusparse-cu12==12.3.1.170
+nvidia-nccl-cu12==2.21.5
+nvidia-nvjitlink-cu12==12.4.127
+nvidia-nvtx-cu12==12.4.127
+opencv-python-headless==4.11.0.86
+overrides==7.7.0
+packaging @ file:///croot/packaging_1710807400464/work
+pandocfilters==1.5.1
+parso==0.8.4
+pexpect==4.9.0
+pillow==11.0.0
+platformdirs @ file:///work/perseverance-python-buildout/croot/platformdirs_1701732573265/work
+pluggy @ file:///work/perseverance-python-buildout/croot/pluggy_1698805497733/work
+prometheus_client==0.21.0
+prompt_toolkit==3.0.48
+protobuf==5.28.3
+psutil==6.1.0
+ptyprocess==0.7.0
+pure_eval==0.2.3
+pycosat @ file:///croot/pycosat_1714510623388/work
+pycparser @ file:///tmp/build/80754af9/pycparser_1636541352034/work
+Pygments==2.18.0
+pyparsing==3.2.0
+PySocks @ file:///work/perseverance-python-buildout/croot/pysocks_1698845478203/work
+python-dateutil==2.9.0.post0
+python-json-logger==2.0.7
+PyYAML==6.0.2
+pyzmq==26.2.0
+referencing==0.35.1
+requests @ file:///croot/requests_1707355572290/work
+rfc3339-validator==0.1.4
+rfc3986-validator==0.1.1
+rpds-py==0.21.0
+ruamel.yaml @ file:///work/perseverance-python-buildout/croot/ruamel.yaml_1698863605521/work
+scikit-learn==1.6.1
+scipy==1.15.2
+Send2Trash==1.8.3
+setuptools==69.5.1
+six==1.16.0
+sniffio==1.3.1
+soupsieve==2.6
+stack-data==0.6.3
+supervisor==4.2.5
+sympy==1.13.1
+tensorboard==2.18.0
+tensorboard-data-server==0.7.2
+terminado==0.18.1
+threadpoolctl==3.8.0
+tinycss2==1.4.0
+torch @ https://download.pytorch.org/whl/cu124/torch-2.5.1%2Bcu124-cp312-cp312-linux_x86_64.whl#sha256=bf6484bfe5bc4f92a4a1a1bf553041505e19a911f717065330eb061afe0e14d7
+torchvision @ https://download.pytorch.org/whl/cu124/torchvision-0.20.1%2Bcu124-cp312-cp312-linux_x86_64.whl#sha256=d1053ec5054549e7dac2613b151bffe323f3c924939d296df4d7d34925aaf3ad
+tornado==6.4.2
+tqdm @ file:///croot/tqdm_1714567712644/work
+traitlets==5.14.3
+triton==3.1.0
+truststore @ file:///work/perseverance-python-buildout/croot/truststore_1701735771625/work
+types-python-dateutil==2.9.0.20241003
+typing_extensions==4.12.2
+uri-template==1.3.0
+urllib3 @ file:///croot/urllib3_1707770551213/work
+wcwidth==0.2.13
+webcolors==24.11.1
+webencodings==0.5.1
+websocket-client==1.8.0
+Werkzeug==3.1.3
+wheel==0.43.0
+widgetsnbextension==4.0.13
+zstandard @ file:///croot/zstandard_1714677652653/work
+
+[post-report supplement: legacy edge_primary five-image check — added 2026-12-26 after initial report]
+User supplied all_weights.zip: 72,643,303 bytes, SHA-256 0c8296b2ce0a5c73944ec50ac4fae887d7a907b4c1eccef14b413a746dda22ab.
+Legacy edge_primary full state_dict: $WORK/inputs/all_weights_20261226/02_edge_primary/B2_native_scale_lb2_epoch4.pt
+  extracted 13 final_layer tensors to $WORK/inputs/derived/edge_primary_B2_final_layer_from_full.pt
+  extracted-head SHA-256 0a7b267faabd692f8113a305f72d38d565392d0c151a26f4763c929ceb7d1a08
+Full validation run: $WORK/runs/legacy_edge_primary_val (official + legacy_edge_primary, 500 images)
+  started 2026-12-26T18:43:53+08:00; finished 2026-12-26T18:48:00+08:00; elapsed 247.181 s
+  official -> legacy: mIoU 78.7581 -> 78.7082%; wall IoU 56.6356 -> 54.7852%;
+  inner error 31.4797 -> 34.4514%; net new inner wrong +167,481.
+  Top-5 net sum 167,138 = 99.7952% of total net; same image set as report's reconstructed five
+  (only ranks 4 and 5 interchanged). Full details: report/legacy_edge_primary_val/.
+GitHub access check (after report): local and server git ls-remote succeeded; server fetched origin/oyc 1d3eccd and origin/main 35be39e.
+  Repo working tree and reported results remain at a748d0c; no merge/checkout/push performed.
+Note: environment.txt was captured 18:16 before this supplement; this block is appended verbatim from the later check.

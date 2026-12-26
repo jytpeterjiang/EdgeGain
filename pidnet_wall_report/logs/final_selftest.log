@@ -1,0 +1,6 @@
+=== diagnose_wall --self-test
+diagnose_wall self-test: PASS (9 checks)
+=== select_model --self-test
+select_model self-test: PASS
+=== train_generalization --self-test
+train_generalization self-test: PASS

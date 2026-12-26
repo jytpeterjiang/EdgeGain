@@ -1,0 +1,161 @@
+{
+  "rule": {
+    "reference": "native_2",
+    "qualification": [
+      "candidate inner_error_rate < native_2 inner_error_rate",
+      "candidate mIoU >= native_2 mIoU",
+      "candidate boundary_mIoU >= native_2 boundary_mIoU - 0.001 (0.10pp)"
+    ],
+    "selection": "lowest inner_error_rate; exploit near tie <=0.0001 (0.01pp) by mIoU, then complexity A<C<B",
+    "fallback": "retain native_2; lowest-inner-error candidate listed as exploratory"
+  },
+  "thresholds": {
+    "boundary_mIoU_tolerance": 0.001,
+    "near_tie_inner_error_rate": 0.0001
+  },
+  "reference_native_2": {
+    "inner_error_rate": 0.04811421830602342,
+    "mIoU": 0.8710999731116006,
+    "boundary_mIoU": 0.3140327925603376,
+    "thin_boundary_mIoU": 0.3602127329980707
+  },
+  "candidates": [
+    {
+      "model": "B_beta2_w2",
+      "inner_error_rate": 0.04753655132814205,
+      "mIoU": 0.8701967908240481,
+      "boundary_mIoU": 0.31136349708380606,
+      "thin_boundary_mIoU": 0.35958927270167473,
+      "gates": {
+        "lower_inner_error_than_native_2": true,
+        "full_mIoU_not_below_native_2": false,
+        "boundary_mIoU_within_0.10pp": false
+      },
+      "qualified": false,
+      "delta_inner_rate_pp": -0.05776669778813706,
+      "delta_mIoU_pp": -0.09031822875524842,
+      "delta_boundary_mIoU_pp": -0.26692954765315524,
+      "complexity": 2
+    },
+    {
+      "model": "B_beta1_w2",
+      "inner_error_rate": 0.04786590254098223,
+      "mIoU": 0.8702793917168911,
+      "boundary_mIoU": 0.3122388772944857,
+      "thin_boundary_mIoU": 0.35973396174887085,
+      "gates": {
+        "lower_inner_error_than_native_2": true,
+        "full_mIoU_not_below_native_2": false,
+        "boundary_mIoU_within_0.10pp": false
+      },
+      "qualified": false,
+      "delta_inner_rate_pp": -0.024831576504118907,
+      "delta_mIoU_pp": -0.08205813947095297,
+      "delta_boundary_mIoU_pp": -0.17939152658519308,
+      "complexity": 2
+    },
+    {
+      "model": "B_beta05_w2",
+      "inner_error_rate": 0.04805922996644554,
+      "mIoU": 0.8703303963700336,
+      "boundary_mIoU": 0.31285909885633767,
+      "thin_boundary_mIoU": 0.3597018149722662,
+      "gates": {
+        "lower_inner_error_than_native_2": true,
+        "full_mIoU_not_below_native_2": false,
+        "boundary_mIoU_within_0.10pp": false
+      },
+      "qualified": false,
+      "delta_inner_rate_pp": -0.0054988339577885514,
+      "delta_mIoU_pp": -0.07695767415669685,
+      "delta_boundary_mIoU_pp": -0.11736937039999451,
+      "complexity": 2
+    },
+    {
+      "model": "C_aug_w2",
+      "inner_error_rate": 0.04869535823166761,
+      "mIoU": 0.8702233812724579,
+      "boundary_mIoU": 0.31308753377312465,
+      "thin_boundary_mIoU": 0.3598500165354806,
+      "gates": {
+        "lower_inner_error_than_native_2": false,
+        "full_mIoU_not_below_native_2": false,
+        "boundary_mIoU_within_0.10pp": true
+      },
+      "qualified": false,
+      "delta_inner_rate_pp": 0.058113992564418765,
+      "delta_mIoU_pp": -0.08765918391426819,
+      "delta_boundary_mIoU_pp": -0.09452587872129659,
+      "complexity": 1
+    },
+    {
+      "model": "A_w1",
+      "inner_error_rate": 0.04869709470554902,
+      "mIoU": 0.8703909709702456,
+      "boundary_mIoU": 0.3119908402561311,
+      "thin_boundary_mIoU": 0.3589157999990073,
+      "gates": {
+        "lower_inner_error_than_native_2": false,
+        "full_mIoU_not_below_native_2": false,
+        "boundary_mIoU_within_0.10pp": false
+      },
+      "qualified": false,
+      "delta_inner_rate_pp": 0.05828763995255962,
+      "delta_mIoU_pp": -0.07090021413549419,
+      "delta_boundary_mIoU_pp": -0.2041952304206507,
+      "complexity": 0
+    }
+  ],
+  "qualified_candidates": [],
+  "selected": "native_2",
+  "exploratory": "B_beta2_w2",
+  "models_for_val": [
+    "official",
+    "native_0",
+    "native_2",
+    "B_beta2_w2"
+  ],
+  "reason": "no candidate qualified; retain native_2 and evaluate lowest-interior-error candidate as exploratory",
+  "created_at": "2026-12-26T17:48:03+08:00",
+  "locked_at": "2026-12-26T17:48:03+08:00",
+  "dev_only": true,
+  "dev_dataset": "edge_dev (150 images)",
+  "val_evaluated_before_lock": true,
+  "val_prelock_models": [
+    "official",
+    "native_0",
+    "native_2",
+    "provided_native_2"
+  ],
+  "val_prelock_purpose": "baseline reproduction and failure-case diagnosis only; no improved candidate",
+  "improved_candidate_val_evaluated_before_lock": false,
+  "evidence": {
+    "directory": "/root/autodl-tmp/pidnet_wall/runs/dev_eval_all",
+    "summary_csv_sha256": "cb1cb2f6739534024731debb40987b66008e7a33857471f3334988e68f700acb",
+    "per_image_csv_sha256": "4de384dc55086e3627eb60475f8a1d56f6f374b064b58ccef0e7c4ab80d91288",
+    "run_info_sha256": "a809d0de44d40cfd667525571b92a0213ff1bd20d2a76de73974808de770dde5"
+  },
+  "candidate_weights": {
+    "A_w1": {
+      "path": "/root/autodl-tmp/pidnet_wall/runs/A_w1/final_head.pt",
+      "sha256": "8a5fe8630b37d6c5f6cddc13cdb2e58d908ff79e7cd377925767c2327ea1f4db"
+    },
+    "B_beta05_w2": {
+      "path": "/root/autodl-tmp/pidnet_wall/runs/B_beta05_w2/final_head.pt",
+      "sha256": "e9808e9abac72dcccd99788f793e8f0a8e4709ee535ee1c62598abea1a565246"
+    },
+    "B_beta1_w2": {
+      "path": "/root/autodl-tmp/pidnet_wall/runs/B_beta1_w2/final_head.pt",
+      "sha256": "c6459300d8e9468347360e24655f3e7da075d5d9ea24b05d757a9d0be6193dbb"
+    },
+    "B_beta2_w2": {
+      "path": "/root/autodl-tmp/pidnet_wall/runs/B_beta2_w2/final_head.pt",
+      "sha256": "7cd90010edb9e233ccff2b135797e7060900c3d67bf9cfe7a701ba4783ed2249"
+    },
+    "C_aug_w2": {
+      "path": "/root/autodl-tmp/pidnet_wall/runs/C_aug_w2/final_head.pt",
+      "sha256": "eae3fc639058f8267df92dfac18285219d92b6498462fd0348ff0b04848a6b66"
+    }
+  }
+}
+SELECT_DONE native_2

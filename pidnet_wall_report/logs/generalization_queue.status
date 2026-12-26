@@ -1,0 +1,12 @@
+QUEUE_STARTED 2026-12-26T17:20:59+08:00
+START group=A out=/root/autodl-tmp/pidnet_wall/runs/A_w1 2026-12-26T17:20:59+08:00
+EXIT group=A rc=0 2026-12-26T17:24:58+08:00
+START group=B05 out=/root/autodl-tmp/pidnet_wall/runs/B_beta05_w2 2026-12-26T17:24:58+08:00
+EXIT group=B05 rc=0 2026-12-26T17:29:01+08:00
+START group=B1 out=/root/autodl-tmp/pidnet_wall/runs/B_beta1_w2 2026-12-26T17:29:01+08:00
+EXIT group=B1 rc=0 2026-12-26T17:33:04+08:00
+START group=B2 out=/root/autodl-tmp/pidnet_wall/runs/B_beta2_w2 2026-12-26T17:33:04+08:00
+EXIT group=B2 rc=0 2026-12-26T17:37:08+08:00
+START group=C out=/root/autodl-tmp/pidnet_wall/runs/C_aug_w2 2026-12-26T17:37:08+08:00
+EXIT group=C rc=0 2026-12-26T17:41:18+08:00
+QUEUE_DONE 2026-12-26T17:41:18+08:00

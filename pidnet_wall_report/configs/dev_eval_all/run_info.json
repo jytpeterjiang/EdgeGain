@@ -1,0 +1,202 @@
+{
+  "command": [
+    "src/oyc/eval_models.py",
+    "--split",
+    "edge_dev",
+    "--out",
+    "/root/autodl-tmp/pidnet_wall/runs/dev_eval_all",
+    "--head",
+    "official",
+    "--head",
+    "native_0=/root/autodl-tmp/pidnet_wall/runs/base_42/native_0_ep4.pt",
+    "--head",
+    "native_2=/root/autodl-tmp/pidnet_wall/runs/base_42/native_2_ep4.pt",
+    "--head",
+    "A_w1=/root/autodl-tmp/pidnet_wall/runs/A_w1/final_head.pt",
+    "--head",
+    "B_beta05_w2=/root/autodl-tmp/pidnet_wall/runs/B_beta05_w2/final_head.pt",
+    "--head",
+    "B_beta1_w2=/root/autodl-tmp/pidnet_wall/runs/B_beta1_w2/final_head.pt",
+    "--head",
+    "B_beta2_w2=/root/autodl-tmp/pidnet_wall/runs/B_beta2_w2/final_head.pt",
+    "--head",
+    "C_aug_w2=/root/autodl-tmp/pidnet_wall/runs/C_aug_w2/final_head.pt"
+  ],
+  "started_at": "2026-12-26T17:43:50+08:00",
+  "finished_at": "2026-12-26T17:47:15+08:00",
+  "elapsed_seconds": 204.819,
+  "split": "edge_dev",
+  "n_images": 150,
+  "limit": null,
+  "models": {
+    "official": {
+      "path": "/root/autodl-tmp/pidnet_wall/weights/PIDNet_S_Cityscapes_val.pt",
+      "sha256": "b51aa935bdb64a0779d776f38267fd49f7cce59413910abbbf0a74934b3d7c01",
+      "state_dict_keys": [
+        "bn1.weight",
+        "bn1.bias",
+        "bn1.running_mean",
+        "bn1.running_var",
+        "bn1.num_batches_tracked",
+        "conv1.weight",
+        "bn2.weight",
+        "bn2.bias",
+        "bn2.running_mean",
+        "bn2.running_var",
+        "bn2.num_batches_tracked",
+        "conv2.weight",
+        "conv2.bias"
+      ]
+    },
+    "native_0": {
+      "path": "/root/autodl-tmp/pidnet_wall/runs/base_42/native_0_ep4.pt",
+      "sha256": "4985c774b30a1b12cb60bb90e4c3dc372fa76e9053fa63c075679aabce6b7831",
+      "state_dict_keys": [
+        "bn1.weight",
+        "bn1.bias",
+        "bn1.running_mean",
+        "bn1.running_var",
+        "bn1.num_batches_tracked",
+        "conv1.weight",
+        "bn2.weight",
+        "bn2.bias",
+        "bn2.running_mean",
+        "bn2.running_var",
+        "bn2.num_batches_tracked",
+        "conv2.weight",
+        "conv2.bias"
+      ]
+    },
+    "native_2": {
+      "path": "/root/autodl-tmp/pidnet_wall/runs/base_42/native_2_ep4.pt",
+      "sha256": "f8f3613192df512fffc6f3451a8f19fa31f516e573144329668148cb842d2842",
+      "state_dict_keys": [
+        "bn1.weight",
+        "bn1.bias",
+        "bn1.running_mean",
+        "bn1.running_var",
+        "bn1.num_batches_tracked",
+        "conv1.weight",
+        "bn2.weight",
+        "bn2.bias",
+        "bn2.running_mean",
+        "bn2.running_var",
+        "bn2.num_batches_tracked",
+        "conv2.weight",
+        "conv2.bias"
+      ]
+    },
+    "A_w1": {
+      "path": "/root/autodl-tmp/pidnet_wall/runs/A_w1/final_head.pt",
+      "sha256": "8a5fe8630b37d6c5f6cddc13cdb2e58d908ff79e7cd377925767c2327ea1f4db",
+      "state_dict_keys": [
+        "bn1.weight",
+        "bn1.bias",
+        "bn1.running_mean",
+        "bn1.running_var",
+        "bn1.num_batches_tracked",
+        "conv1.weight",
+        "bn2.weight",
+        "bn2.bias",
+        "bn2.running_mean",
+        "bn2.running_var",
+        "bn2.num_batches_tracked",
+        "conv2.weight",
+        "conv2.bias"
+      ]
+    },
+    "B_beta05_w2": {
+      "path": "/root/autodl-tmp/pidnet_wall/runs/B_beta05_w2/final_head.pt",
+      "sha256": "e9808e9abac72dcccd99788f793e8f0a8e4709ee535ee1c62598abea1a565246",
+      "state_dict_keys": [
+        "bn1.weight",
+        "bn1.bias",
+        "bn1.running_mean",
+        "bn1.running_var",
+        "bn1.num_batches_tracked",
+        "conv1.weight",
+        "bn2.weight",
+        "bn2.bias",
+        "bn2.running_mean",
+        "bn2.running_var",
+        "bn2.num_batches_tracked",
+        "conv2.weight",
+        "conv2.bias"
+      ]
+    },
+    "B_beta1_w2": {
+      "path": "/root/autodl-tmp/pidnet_wall/runs/B_beta1_w2/final_head.pt",
+      "sha256": "c6459300d8e9468347360e24655f3e7da075d5d9ea24b05d757a9d0be6193dbb",
+      "state_dict_keys": [
+        "bn1.weight",
+        "bn1.bias",
+        "bn1.running_mean",
+        "bn1.running_var",
+        "bn1.num_batches_tracked",
+        "conv1.weight",
+        "bn2.weight",
+        "bn2.bias",
+        "bn2.running_mean",
+        "bn2.running_var",
+        "bn2.num_batches_tracked",
+        "conv2.weight",
+        "conv2.bias"
+      ]
+    },
+    "B_beta2_w2": {
+      "path": "/root/autodl-tmp/pidnet_wall/runs/B_beta2_w2/final_head.pt",
+      "sha256": "7cd90010edb9e233ccff2b135797e7060900c3d67bf9cfe7a701ba4783ed2249",
+      "state_dict_keys": [
+        "bn1.weight",
+        "bn1.bias",
+        "bn1.running_mean",
+        "bn1.running_var",
+        "bn1.num_batches_tracked",
+        "conv1.weight",
+        "bn2.weight",
+        "bn2.bias",
+        "bn2.running_mean",
+        "bn2.running_var",
+        "bn2.num_batches_tracked",
+        "conv2.weight",
+        "conv2.bias"
+      ]
+    },
+    "C_aug_w2": {
+      "path": "/root/autodl-tmp/pidnet_wall/runs/C_aug_w2/final_head.pt",
+      "sha256": "eae3fc639058f8267df92dfac18285219d92b6498462fd0348ff0b04848a6b66",
+      "state_dict_keys": [
+        "bn1.weight",
+        "bn1.bias",
+        "bn1.running_mean",
+        "bn1.running_var",
+        "bn1.num_batches_tracked",
+        "conv1.weight",
+        "bn2.weight",
+        "bn2.bias",
+        "bn2.running_mean",
+        "bn2.running_var",
+        "bn2.num_batches_tracked",
+        "conv2.weight",
+        "conv2.bias"
+      ]
+    }
+  },
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.5.1+cu124",
+  "cuda": "12.4",
+  "platform": "Linux-5.15.0-78-generic-x86_64-with-glibc2.35",
+  "python": "3.12.3",
+  "peak_cuda_memory_bytes": 387635200,
+  "git_head": "a748d0c6cb8daa80932becbcbc0149bab23f5709",
+  "git_status": [
+    "?? src/oyc/build_report_data.py",
+    "?? src/oyc/diagnose_wall.py",
+    "?? src/oyc/eval_models.py",
+    "?? src/oyc/lock_dev_protocol.py",
+    "?? src/oyc/render_figures.py",
+    "?? src/oyc/select_model.py",
+    "?? src/oyc/train_generalization.py"
+  ]
+}

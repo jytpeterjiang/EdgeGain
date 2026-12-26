@@ -1,0 +1,7 @@
+NVIDIA GeForce RTX 4090 2.5.1+cu124 12.4
+Traceback (most recent call last):
+  File "/root/autodl-tmp/pidnet_wall/repo/src/oyc/eval_models.py", line 249, in <module>
+    main()
+  File "/root/autodl-tmp/pidnet_wall/repo/src/oyc/eval_models.py", line 129, in main
+    raise AssertionError(f"full union mismatch: {name} {image}")
+AssertionError: full union mismatch: official frankfurt_000000_000294

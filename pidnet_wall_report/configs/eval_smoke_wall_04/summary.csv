@@ -1,0 +1,4 @@
+﻿split,n_images,model,mIoU,boundary_mIoU,thin_mIoU,thin_boundary_mIoU,wall_iou,boundary_wall_iou,pixel_accuracy,inner_area,inner_errors,outer_area,outer_errors,wall_pixels,wall_fp,inner_error_rate,outer_error_rate,wall_fp_per_1000_inner,new_wrong_vs_official,fixed_vs_official,net_new_wrong_vs_official,new_wrong_vs_native_2,fixed_vs_native_2,net_new_wrong_vs_native_2,inner_neighbour_change_mean
+val,1,official,0.7335624719314808,0.2665523201267059,0.4902424097216444,0.21142050816950653,nan,,0.9822893094782496,0,0,0,0,0,0,,,,0,0,0,0,0,0,
+val,1,native_0,0.7346333870572918,0.26621978572605437,0.4943185309012632,0.21610418723018512,nan,,0.982182553611125,0,0,0,0,0,0,,,,0,0,0,0,0,0,
+val,1,native_2,0.7310647067529005,0.26572339186357363,0.4857379040425567,0.20787710738471402,nan,,0.98120719318876,0,0,0,0,0,0,,,,0,0,0,0,0,0,

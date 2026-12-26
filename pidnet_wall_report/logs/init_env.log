@@ -1,0 +1,52 @@
+python /root/autodl-tmp/pidnet_wall/venv/bin/python 3.12.3 | packaged by Anaconda, Inc. | (main, May  6 2024, 19:46:43) [GCC 11.2.0]
+torch 2.5.1+cu124 12.4 True
+NVIDIA GeForce RTX 4090
+8.0
+Looking in indexes: http://mirrors.aliyun.com/pypi/simple
+Collecting numpy==1.26.4
+  Downloading http://mirrors.aliyun.com/pypi/packages/0f/50/de23fde84e45f5c4fda2488c759b69990fd4512387a8632860f3ac9cd225/numpy-1.26.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (18.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 18.0/18.0 MB 1.6 MB/s eta 0:00:00
+Collecting scipy==1.15.2
+  Downloading http://mirrors.aliyun.com/pypi/packages/c0/53/eaada1a414c026673eb983f8b4a55fe5eb172725d33d62c1b21f63ff6ca4/scipy-1.15.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (37.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 37.3/37.3 MB 1.4 MB/s eta 0:00:00
+Collecting scikit-learn==1.6.1
+  Downloading http://mirrors.aliyun.com/pypi/packages/29/7a/8bce8968883e9465de20be15542f4c7e221952441727c4dad24d534c6d99/scikit_learn-1.6.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (13.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 13.1/13.1 MB 1.4 MB/s eta 0:00:00
+Collecting opencv-python-headless==4.11.0.86
+  Downloading http://mirrors.aliyun.com/pypi/packages/dd/5c/c139a7876099916879609372bfa513b7f1257f7f1a908b0bdc1c2328241b/opencv_python_headless-4.11.0.86-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (50.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 50.0/50.0 MB 1.0 MB/s eta 0:00:00
+Collecting threadpoolctl
+  Downloading http://mirrors.aliyun.com/pypi/packages/54/1b/831f2de4840a25db1dd7b1afea433ccafe6bb10aca07e13264f2079462d0/threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+Requirement already satisfied: pillow in /root/miniconda3/lib/python3.12/site-packages (11.0.0)
+Requirement already satisfied: matplotlib in /root/miniconda3/lib/python3.12/site-packages (3.9.2)
+Collecting joblib>=1.2.0 (from scikit-learn==1.6.1)
+  Downloading http://mirrors.aliyun.com/pypi/packages/18/53/84099323c2ec4be98d935f63c033ac4151ee83836ca1050ede3b3aadf155/joblib-1.6.0-py3-none-any.whl (306 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 306.1/306.1 kB 1.4 MB/s eta 0:00:00
+Requirement already satisfied: contourpy>=1.0.1 in /root/miniconda3/lib/python3.12/site-packages (from matplotlib) (1.3.1)
+Requirement already satisfied: cycler>=0.10 in /root/miniconda3/lib/python3.12/site-packages (from matplotlib) (0.12.1)
+Requirement already satisfied: fonttools>=4.22.0 in /root/miniconda3/lib/python3.12/site-packages (from matplotlib) (4.55.0)
+Requirement already satisfied: kiwisolver>=1.3.1 in /root/miniconda3/lib/python3.12/site-packages (from matplotlib) (1.4.7)
+Requirement already satisfied: packaging>=20.0 in /root/miniconda3/lib/python3.12/site-packages (from matplotlib) (23.2)
+Requirement already satisfied: pyparsing>=2.3.1 in /root/miniconda3/lib/python3.12/site-packages (from matplotlib) (3.2.0)
+Requirement already satisfied: python-dateutil>=2.7 in /root/miniconda3/lib/python3.12/site-packages (from matplotlib) (2.9.0.post0)
+Collecting cloudpickle>=3.0 (from joblib>=1.2.0->scikit-learn==1.6.1)
+  Downloading http://mirrors.aliyun.com/pypi/packages/a4/42/3b121b42b114919ffc6195a81c1c7065a465f62f46477fbdb87a07699e51/cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+Requirement already satisfied: six>=1.5 in /root/miniconda3/lib/python3.12/site-packages (from python-dateutil>=2.7->matplotlib) (1.16.0)
+Installing collected packages: threadpoolctl, numpy, cloudpickle, scipy, opencv-python-headless, joblib, scikit-learn
+  Attempting uninstall: numpy
+    Found existing installation: numpy 2.1.3
+    Not uninstalling numpy at /root/miniconda3/lib/python3.12/site-packages, outside environment /root/autodl-tmp/pidnet_wall/venv
+    Can't uninstall 'numpy'. No files were found to uninstall.
+Successfully installed cloudpickle-3.1.3 joblib-1.6.0 numpy-1.26.4 opencv-python-headless-4.11.0.86 scikit-learn-1.6.1 scipy-1.15.2 threadpoolctl-3.8.0
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+imports ok 1.26.4 1.15.2 1.6.1 4.11.0 2.5.1+cu124
+tensor([1.], device='cuda:0')
+dev10 {'seg32': {'mIoU': {'wins': 4, 'losses': 6, 'ties': 0, 'mean_diff': 0.00877419226281786}, 'boundary_mIoU': {'wins': 8, 'losses': 2, 'ties': 0, 'mean_diff': 0.009323031959873176}, 'thin_boundary_mIoU': {'wins': 7, 'losses': 3, 'ties': 0, 'mean_diff': 0.016278531455290405}, 'net_per_100': {'wins': 8, 'losses': 2, 'ties': 0, 'mean_diff': 2.4061711408970243}}, 'pid64': {'mIoU': {'wins': 9, 'losses': 1, 'ties': 0, 'mean_diff': 0.02650344047283971}, 'boundary_mIoU': {'wins': 7, 'losses': 3, 'ties': 0, 'mean_diff': 0.0027086386685371442}, 'thin_boundary_mIoU': {'wins': 6, 'losses': 4, 'ties': 0, 'mean_diff': 0.0010439648591952732}, 'net_per_100': {'wins': 6, 'losses': 4, 'ties': 0, 'mean_diff': 0.9866255536460156}}}
+dev30 {'seg32': {'mIoU': {'wins': 15, 'losses': 15, 'ties': 0, 'mean_diff': 0.006835109912887544}, 'boundary_mIoU': {'wins': 23, 'losses': 7, 'ties': 0, 'mean_diff': 0.012262217901306582}, 'thin_boundary_mIoU': {'wins': 20, 'losses': 10, 'ties': 0, 'mean_diff': 0.008480846490873573}, 'net_per_100': {'wins': 27, 'losses': 3, 'ties': 0, 'mean_diff': 4.233436329624925}}, 'pid64': {'mIoU': {'wins': 25, 'losses': 5, 'ties': 0, 'mean_diff': 0.03370407378295853}, 'boundary_mIoU': {'wins': 22, 'losses': 8, 'ties': 0, 'mean_diff': 0.006493526237978251}, 'thin_boundary_mIoU': {'wins': 19, 'losses': 11, 'ties': 0, 'mean_diff': 0.000775815656672419}, 'net_per_100': {'wins': 22, 'losses': 8, 'ties': 0, 'mean_diff': 1.2382794711395675}}}
+val100 {'seg32': {'mIoU': {'wins': 46, 'losses': 54, 'ties': 0, 'mean_diff': -0.002183589579783734}, 'boundary_mIoU': {'wins': 69, 'losses': 31, 'ties': 0, 'mean_diff': 0.005464553217763435}, 'thin_boundary_mIoU': {'wins': 66, 'losses': 31, 'ties': 3, 'mean_diff': 0.0021241737238706566}, 'net_per_100': {'wins': 77, 'losses': 23, 'ties': 0, 'mean_diff': 5.567860660801222}}, 'pid64': {'mIoU': {'wins': 64, 'losses': 36, 'ties': 0, 'mean_diff': 0.01283795650761881}, 'boundary_mIoU': {'wins': 58, 'losses': 42, 'ties': 0, 'mean_diff': 0.0026110137757801364}, 'thin_boundary_mIoU': {'wins': 53, 'losses': 44, 'ties': 3, 'mean_diff': 0.0006568547764379017}, 'net_per_100': {'wins': 70, 'losses': 30, 'ties': 0, 'mean_diff': 1.2962935042433137}}}
+Validation passed.
+Synthetic checks passed, including ignored neighbors. No real model inference was run.
+No broken requirements found.
+ENV_DONE

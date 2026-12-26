@@ -1,0 +1,4 @@
+NVIDIA GeForce RTX 4090 2.5.1+cu124 12.4
+1 0 1 [0.6324978470802307, 1.7974441051483154] 0.88
+edge_dev [{'model': 'official', 'mIoU': 0.712764870521973, 'boundary_mIoU': 0.3114340159405532, 'thin_mIoU': 0.3197334159741568, 'thin_boundary_mIoU': 0.192665068190074}, {'model': 'native_0', 'mIoU': 0.7120754577921024, 'boundary_mIoU': 0.308914867163457, 'thin_mIoU': 0.3196138069686629, 'thin_boundary_mIoU': 0.19305371953838346}, {'model': 'native_2', 'mIoU': 0.7114117664083928, 'boundary_mIoU': 0.30825704144917193, 'thin_mIoU': 0.3200969008694847, 'thin_boundary_mIoU': 0.19350729265412697}]
+DONE

@@ -1,0 +1,150 @@
+{
+  "split": "val",
+  "n_total": 500,
+  "wall_interior_definition": "9x9 all-valid-wall erosion; outside image is non-wall; class 3 after common.read LUT",
+  "selection_status": "post-hoc validation diagnosis, never used for training or model selection",
+  "old_list_available": false,
+  "old_list_note": "旧名单/旧逐图表未随工作区材料提供，检索仓库后也未找到；文档中的旧报告数字仅作历史引用，不能补猜其余四张图名。",
+  "legacy_document_values": {
+    "wall_inner_net_increase": 167480,
+    "worst_five_net_increase_sum": 167138,
+    "worst_five_share_percent": 99.8,
+    "lindau_000047_000019_net_increase": 118090
+  },
+  "reconstructed": {
+    "name": "oyc 重建五图",
+    "model": "native_2",
+    "baseline": "official",
+    "ranking_rule": "inner_area>0 and positive net_new_wrong, order (-net, image name)",
+    "weights": {
+      "model": {
+        "path": "/root/autodl-tmp/pidnet_wall/runs/base_42/native_2_ep4.pt",
+        "sha256": "f8f3613192df512fffc6f3451a8f19fa31f516e573144329668148cb842d2842"
+      },
+      "baseline": {
+        "path": "/root/autodl-tmp/pidnet_wall/weights/PIDNet_S_Cityscapes_val.pt",
+        "sha256": "b51aa935bdb64a0779d776f38267fd49f7cce59413910abbbf0a74934b3d7c01"
+      }
+    },
+    "images": [
+      "lindau_000047_000019",
+      "lindau_000045_000019",
+      "lindau_000046_000019",
+      "frankfurt_000001_042098",
+      "lindau_000016_000019"
+    ],
+    "n": 5,
+    "entries": [
+      {
+        "image": "lindau_000047_000019",
+        "inner_area": 515815,
+        "model_inner_errors": 243761,
+        "base_inner_errors": 139844,
+        "net_new_wrong": 103917,
+        "rank": 1
+      },
+      {
+        "image": "lindau_000045_000019",
+        "inner_area": 362152,
+        "model_inner_errors": 334597,
+        "base_inner_errors": 303787,
+        "net_new_wrong": 30810,
+        "rank": 2
+      },
+      {
+        "image": "lindau_000046_000019",
+        "inner_area": 233716,
+        "model_inner_errors": 57508,
+        "base_inner_errors": 47651,
+        "net_new_wrong": 9857,
+        "rank": 3
+      },
+      {
+        "image": "frankfurt_000001_042098",
+        "inner_area": 83314,
+        "model_inner_errors": 29451,
+        "base_inner_errors": 21989,
+        "net_new_wrong": 7462,
+        "rank": 4
+      },
+      {
+        "image": "lindau_000016_000019",
+        "inner_area": 345150,
+        "model_inner_errors": 31063,
+        "base_inner_errors": 23845,
+        "net_new_wrong": 7218,
+        "rank": 5
+      }
+    ],
+    "fast_share": {
+      "five_net_sum": 159264,
+      "signed_total_all_500": 153742,
+      "positive_total_all_500": 187668,
+      "share_of_signed_percent": 103.59173160229476,
+      "share_of_positive_percent": 84.8647611739881
+    },
+    "total_net_new_wrong_all_500": 153742
+  },
+  "native2_minus_native0": {
+    "name": "仅增边权重效应（native_2 − native_0）",
+    "model": "native_2",
+    "baseline": "native_0",
+    "ranking_rule": "same",
+    "images": [
+      "lindau_000047_000019",
+      "lindau_000046_000019",
+      "lindau_000045_000019",
+      "frankfurt_000001_042098",
+      "lindau_000016_000019"
+    ],
+    "entries": [
+      {
+        "image": "lindau_000047_000019",
+        "inner_area": 515815,
+        "model_inner_errors": 243761,
+        "base_inner_errors": 190141,
+        "net_new_wrong": 53620,
+        "rank": 1
+      },
+      {
+        "image": "lindau_000046_000019",
+        "inner_area": 233716,
+        "model_inner_errors": 57508,
+        "base_inner_errors": 51562,
+        "net_new_wrong": 5946,
+        "rank": 2
+      },
+      {
+        "image": "lindau_000045_000019",
+        "inner_area": 362152,
+        "model_inner_errors": 334597,
+        "base_inner_errors": 329403,
+        "net_new_wrong": 5194,
+        "rank": 3
+      },
+      {
+        "image": "frankfurt_000001_042098",
+        "inner_area": 83314,
+        "model_inner_errors": 29451,
+        "base_inner_errors": 27586,
+        "net_new_wrong": 1865,
+        "rank": 4
+      },
+      {
+        "image": "lindau_000016_000019",
+        "inner_area": 345150,
+        "model_inner_errors": 31063,
+        "base_inner_errors": 29707,
+        "net_new_wrong": 1356,
+        "rank": 5
+      }
+    ],
+    "n_positive": 5,
+    "total_net_new_wrong_all_500": 67809
+  },
+  "evidence": {
+    "baseline_eval": "/root/autodl-tmp/pidnet_wall/runs/baseline_val_eval_retry1",
+    "final_val_eval": "/root/autodl-tmp/pidnet_wall/runs/final_val"
+  },
+  "created_at": "2026-12-26T17:54:58+08:00"
+}

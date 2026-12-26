@@ -1,0 +1,97 @@
+{
+  "command": [
+    "src/oyc/eval_models.py",
+    "--split",
+    "val",
+    "--limit",
+    "1",
+    "--out",
+    "/root/autodl-tmp/pidnet_wall/runs/eval_smoke_wall_04",
+    "--head",
+    "official",
+    "--head",
+    "native_0=/root/autodl-tmp/pidnet_wall/runs/base_42/native_0_ep4.pt",
+    "--head",
+    "native_2=/root/autodl-tmp/pidnet_wall/runs/base_42/native_2_ep4.pt"
+  ],
+  "started_at": "2026-12-26T17:26:50+08:00",
+  "finished_at": "2026-12-26T17:26:52+08:00",
+  "elapsed_seconds": 1.387,
+  "split": "val",
+  "n_images": 1,
+  "limit": 1,
+  "models": {
+    "official": {
+      "path": "/root/autodl-tmp/pidnet_wall/weights/PIDNet_S_Cityscapes_val.pt",
+      "sha256": "b51aa935bdb64a0779d776f38267fd49f7cce59413910abbbf0a74934b3d7c01",
+      "state_dict_keys": [
+        "bn1.weight",
+        "bn1.bias",
+        "bn1.running_mean",
+        "bn1.running_var",
+        "bn1.num_batches_tracked",
+        "conv1.weight",
+        "bn2.weight",
+        "bn2.bias",
+        "bn2.running_mean",
+        "bn2.running_var",
+        "bn2.num_batches_tracked",
+        "conv2.weight",
+        "conv2.bias"
+      ]
+    },
+    "native_0": {
+      "path": "/root/autodl-tmp/pidnet_wall/runs/base_42/native_0_ep4.pt",
+      "sha256": "4985c774b30a1b12cb60bb90e4c3dc372fa76e9053fa63c075679aabce6b7831",
+      "state_dict_keys": [
+        "bn1.weight",
+        "bn1.bias",
+        "bn1.running_mean",
+        "bn1.running_var",
+        "bn1.num_batches_tracked",
+        "conv1.weight",
+        "bn2.weight",
+        "bn2.bias",
+        "bn2.running_mean",
+        "bn2.running_var",
+        "bn2.num_batches_tracked",
+        "conv2.weight",
+        "conv2.bias"
+      ]
+    },
+    "native_2": {
+      "path": "/root/autodl-tmp/pidnet_wall/runs/base_42/native_2_ep4.pt",
+      "sha256": "f8f3613192df512fffc6f3451a8f19fa31f516e573144329668148cb842d2842",
+      "state_dict_keys": [
+        "bn1.weight",
+        "bn1.bias",
+        "bn1.running_mean",
+        "bn1.running_var",
+        "bn1.num_batches_tracked",
+        "conv1.weight",
+        "bn2.weight",
+        "bn2.bias",
+        "bn2.running_mean",
+        "bn2.running_var",
+        "bn2.num_batches_tracked",
+        "conv2.weight",
+        "conv2.bias"
+      ]
+    }
+  },
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.5.1+cu124",
+  "cuda": "12.4",
+  "platform": "Linux-5.15.0-78-generic-x86_64-with-glibc2.35",
+  "python": "3.12.3",
+  "peak_cuda_memory_bytes": 370322432,
+  "git_head": "a748d0c6cb8daa80932becbcbc0149bab23f5709",
+  "git_status": [
+    "?? src/oyc/diagnose_wall.py",
+    "?? src/oyc/eval_models.py",
+    "?? src/oyc/lock_dev_protocol.py",
+    "?? src/oyc/select_model.py",
+    "?? src/oyc/train_generalization.py"
+  ]
+}

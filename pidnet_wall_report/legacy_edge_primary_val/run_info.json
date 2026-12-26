@@ -1,0 +1,76 @@
+{
+  "command": [
+    "src/oyc/eval_models.py",
+    "--split",
+    "val",
+    "--out",
+    "/root/autodl-tmp/pidnet_wall/runs/legacy_edge_primary_val",
+    "--head",
+    "official",
+    "--head",
+    "legacy_edge_primary=/root/autodl-tmp/pidnet_wall/inputs/derived/edge_primary_B2_final_layer_from_full.pt"
+  ],
+  "started_at": "2026-12-26T18:43:53+08:00",
+  "finished_at": "2026-12-26T18:48:00+08:00",
+  "elapsed_seconds": 247.181,
+  "split": "val",
+  "n_images": 500,
+  "limit": null,
+  "models": {
+    "official": {
+      "path": "/root/autodl-tmp/pidnet_wall/weights/PIDNet_S_Cityscapes_val.pt",
+      "sha256": "b51aa935bdb64a0779d776f38267fd49f7cce59413910abbbf0a74934b3d7c01",
+      "state_dict_keys": [
+        "bn1.weight",
+        "bn1.bias",
+        "bn1.running_mean",
+        "bn1.running_var",
+        "bn1.num_batches_tracked",
+        "conv1.weight",
+        "bn2.weight",
+        "bn2.bias",
+        "bn2.running_mean",
+        "bn2.running_var",
+        "bn2.num_batches_tracked",
+        "conv2.weight",
+        "conv2.bias"
+      ]
+    },
+    "legacy_edge_primary": {
+      "path": "/root/autodl-tmp/pidnet_wall/inputs/derived/edge_primary_B2_final_layer_from_full.pt",
+      "sha256": "0a7b267faabd692f8113a305f72d38d565392d0c151a26f4763c929ceb7d1a08",
+      "state_dict_keys": [
+        "bn1.weight",
+        "bn1.bias",
+        "bn1.running_mean",
+        "bn1.running_var",
+        "bn1.num_batches_tracked",
+        "conv1.weight",
+        "bn2.weight",
+        "bn2.bias",
+        "bn2.running_mean",
+        "bn2.running_var",
+        "bn2.num_batches_tracked",
+        "conv2.weight",
+        "conv2.bias"
+      ]
+    }
+  },
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.5.1+cu124",
+  "cuda": "12.4",
+  "platform": "Linux-5.15.0-78-generic-x86_64-with-glibc2.35",
+  "python": "3.12.3",
+  "peak_cuda_memory_bytes": 384004096,
+  "git_head": "a748d0c6cb8daa80932becbcbc0149bab23f5709",
+  "git_status": [
+    "?? src/oyc/build_report_data.py",
+    "?? src/oyc/diagnose_wall.py",
+    "?? src/oyc/eval_models.py",
+    "?? src/oyc/lock_dev_protocol.py",
+    "?? src/oyc/render_figures.py",
+    "?? src/oyc/select_model.py",
+    "?? src/oyc/train_generalization.py"
+  ]
+}

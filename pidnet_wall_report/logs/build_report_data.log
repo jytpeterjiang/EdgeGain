@@ -1,0 +1,26 @@
+REPORT_DATA_DONE /root/autodl-tmp/pidnet_wall/report/data
+{
+  "models": [
+    "official",
+    "native_0",
+    "native_2",
+    "B_beta2_w2",
+    "provided_native_2"
+  ],
+  "five": [
+    "lindau_000047_000019",
+    "lindau_000045_000019",
+    "lindau_000046_000019",
+    "frankfurt_000001_042098",
+    "lindau_000016_000019"
+  ],
+  "five_n0": [
+    "lindau_000047_000019",
+    "lindau_000046_000019",
+    "lindau_000045_000019",
+    "frankfurt_000001_042098",
+    "lindau_000016_000019"
+  ],
+  "selected": "native_2",
+  "exploratory": "B_beta2_w2"
+}

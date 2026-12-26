@@ -1,0 +1,30 @@
+NVIDIA GeForce RTX 4090 2.5.1+cu124 12.4
+FIG lindau_000047_000019 five_01_lindau_000047_000019.png
+FIG lindau_000045_000019 five_02_lindau_000045_000019.png
+FIG lindau_000046_000019 five_03_lindau_000046_000019.png
+FIG frankfurt_000001_042098 five_04_frankfurt_000001_042098.png
+FIG lindau_000016_000019 five_05_lindau_000016_000019.png
+FIG frankfurt_000001_029600 counterexample_frankfurt_000001_029600.png
+FIG munster_000133_000019 counterexample_munster_000133_000019.png
+Traceback (most recent call last):
+  File "/root/autodl-tmp/pidnet_wall/repo/src/oyc/render_figures.py", line 287, in <module>
+    main()
+  File "/root/autodl-tmp/pidnet_wall/repo/src/oyc/render_figures.py", line 282, in main
+    bar_charts(a.report_dir, group_rows, summary_rows, five_data, selection)
+  File "/root/autodl-tmp/pidnet_wall/repo/src/oyc/render_figures.py", line 210, in bar_charts
+    ax.bar(x - 0.4 + width * (i + 0.5), y, width, label=m, color=colors.get(m))
+  File "/root/miniconda3/lib/python3.12/site-packages/matplotlib/__init__.py", line 1473, in inner
+    return func(
+           ^^^^^
+  File "/root/miniconda3/lib/python3.12/site-packages/matplotlib/axes/_axes.py", line 2583, in bar
+    r = mpatches.Rectangle(
+        ^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/site-packages/matplotlib/patches.py", line 776, in __init__
+    self._convert_units()  # Validate the inputs.
+    ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/site-packages/matplotlib/patches.py", line 787, in _convert_units
+    y1 = self.convert_yunits(self._y0 + self._height)
+                             ~~~~~~~~~^~~~~~~~~~~~~~
+TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'
+NVIDIA GeForce RTX 4090 2.5.1+cu124 12.4
+FIGURES_DONE /root/autodl-tmp/pidnet_wall/report/figures

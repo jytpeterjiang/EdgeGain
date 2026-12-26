@@ -1,0 +1,75 @@
+NVIDIA GeForce RTX 4090 2.5.1+cu124 12.4
+val 1/500 frankfurt_000000_000294 elapsed=0.9s
+val 25/500 frankfurt_000000_011074 elapsed=12.6s
+val 50/500 frankfurt_000000_022797 elapsed=24.7s
+val 75/500 frankfurt_000001_010156 elapsed=37.1s
+val 100/500 frankfurt_000001_017101 elapsed=48.9s
+val 125/500 frankfurt_000001_029236 elapsed=60.8s
+val 150/500 frankfurt_000001_041354 elapsed=73.4s
+val 175/500 frankfurt_000001_049698 elapsed=85.9s
+val 200/500 frankfurt_000001_057954 elapsed=98.1s
+val 225/500 frankfurt_000001_064925 elapsed=110.5s
+val 250/500 frankfurt_000001_073464 elapsed=123.5s
+val 275/500 lindau_000007_000019 elapsed=135.6s
+val 300/500 lindau_000032_000019 elapsed=147.5s
+val 325/500 lindau_000057_000019 elapsed=159.9s
+val 350/500 munster_000023_000019 elapsed=173.0s
+val 375/500 munster_000048_000019 elapsed=185.4s
+val 400/500 munster_000073_000019 elapsed=198.4s
+val 425/500 munster_000098_000019 elapsed=210.4s
+val 450/500 munster_000123_000019 elapsed=222.6s
+val 475/500 munster_000148_000019 elapsed=234.7s
+val 500/500 munster_000173_000019 elapsed=247.2s
+[
+  {
+    "split": "val",
+    "n_images": 500,
+    "model": "official",
+    "mIoU": 0.7875813186039686,
+    "boundary_mIoU": 0.25169036776654674,
+    "thin_mIoU": 0.7197930424589396,
+    "thin_boundary_mIoU": 0.314850084776615,
+    "wall_iou": 0.5663557505748635,
+    "boundary_wall_iou": 0.1253389915196124,
+    "pixel_accuracy": 0.9619008924911655,
+    "inner_area": 5635905,
+    "inner_errors": 1774168,
+    "outer_area": 1082410,
+    "outer_errors": 681185,
+    "wall_pixels": 6718315,
+    "wall_fp": 808689,
+    "inner_error_rate": 0.31479735730109004,
+    "outer_error_rate": 0.6293225302796537,
+    "wall_fp_per_1000_inner": 143.48875646413487,
+    "new_wrong_vs_official": 0,
+    "fixed_vs_official": 0,
+    "net_new_wrong_vs_official": 0,
+    "inner_neighbour_change_mean": 0.015852372454365642
+  },
+  {
+    "split": "val",
+    "n_images": 500,
+    "model": "legacy_edge_primary",
+    "mIoU": 0.7870820130790944,
+    "boundary_mIoU": 0.25646170165610166,
+    "thin_mIoU": 0.723741770721874,
+    "thin_boundary_mIoU": 0.3231279409539399,
+    "wall_iou": 0.5478519816938793,
+    "boundary_wall_iou": 0.128585823963136,
+    "pixel_accuracy": 0.961847545693269,
+    "inner_area": 5635905,
+    "inner_errors": 1941649,
+    "outer_area": 1082410,
+    "outer_errors": 681061,
+    "wall_pixels": 6718315,
+    "wall_fp": 757436,
+    "inner_error_rate": 0.3445141463527153,
+    "outer_error_rate": 0.6292079711015235,
+    "wall_fp_per_1000_inner": 134.3947422818518,
+    "new_wrong_vs_official": 215869,
+    "fixed_vs_official": 48388,
+    "net_new_wrong_vs_official": 167481,
+    "inner_neighbour_change_mean": 0.016548780271330978
+  }
+]
+EVAL_DONE val images=500 elapsed=247.2s

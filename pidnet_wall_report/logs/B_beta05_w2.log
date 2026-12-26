@@ -1,0 +1,92 @@
+NVIDIA GeForce RTX 4090 2.5.1+cu124 12.4
+{
+  "group": "B05",
+  "model": "B_beta05_w2",
+  "edge_weight": 2.0,
+  "beta": 0.5,
+  "distillation_temperature": 2.0,
+  "augment": false,
+  "augment_probability": 0,
+  "brightness_range": null,
+  "blur": null,
+  "distill_selection": "valid & ~gt_band(y,4) & all(non-ignore in 9x9) & official_argmax==y",
+  "seed": 42,
+  "epochs": 4,
+  "batch_size": 4,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0005,
+  "momentum": 0.9,
+  "nesterov": true,
+  "band_r_train": 4,
+  "crop": 1024,
+  "horizontal_flip": true,
+  "train_split": "edge_train",
+  "train_size": 2825,
+  "dev_size_checked": 150,
+  "val_used": false,
+  "official_weight": "/root/autodl-tmp/pidnet_wall/weights/PIDNet_S_Cityscapes_val.pt",
+  "official_weight_sha256": "b51aa935bdb64a0779d776f38267fd49f7cce59413910abbbf0a74934b3d7c01",
+  "official_head_sha256": "32a228865ef421eddddd0db650f4daef0264e72b396e309ca4c14a654d1bb3c1",
+  "schedule_digest_sha256": "9c4a89318fd99c39a57ad18bc6280eb56ac69f69f86fe83db739faf42ce8545f",
+  "torch": "2.5.1+cu124",
+  "cuda": "12.4",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "git_head": "a748d0c6cb8daa80932becbcbc0149bab23f5709",
+  "git_status": [
+    "?? src/oyc/diagnose_wall.py",
+    "?? src/oyc/eval_models.py",
+    "?? src/oyc/lock_dev_protocol.py",
+    "?? src/oyc/select_model.py",
+    "?? src/oyc/train_generalization.py"
+  ],
+  "command": [
+    "src/oyc/train_generalization.py",
+    "--group",
+    "B05",
+    "--workers",
+    "4",
+    "--out",
+    "/root/autodl-tmp/pidnet_wall/runs/B_beta05_w2"
+  ],
+  "smoke": false,
+  "workers": 4,
+  "started_at": "2026-12-26T17:25:01+08:00",
+  "checkpoint": "final_head.pt"
+}
+group=B05 epoch=1 step=1/706 loss=1.506156 lr=0.001000 elapsed=1.2s
+group=B05 epoch=1 step=100/706 loss=1.690039 lr=0.000968 elapsed=8.9s
+group=B05 epoch=1 step=200/706 loss=1.687605 lr=0.000936 elapsed=17.1s
+group=B05 epoch=1 step=300/706 loss=1.683767 lr=0.000904 elapsed=25.1s
+group=B05 epoch=1 step=400/706 loss=1.678448 lr=0.000872 elapsed=33.0s
+group=B05 epoch=1 step=500/706 loss=1.677946 lr=0.000839 elapsed=41.0s
+group=B05 epoch=1 step=600/706 loss=1.677376 lr=0.000807 elapsed=49.2s
+group=B05 epoch=1 step=700/706 loss=1.677317 lr=0.000774 elapsed=57.2s
+EPOCH_DONE {"epoch": 1, "steps": 706, "mean_total_loss": 1.6779178316802545, "mean_base_loss": 1.6741455703889345, "mean_distill_extra": 0.007544528452416281, "last_lr": 0.000772217497355757, "augmented_samples": {"unchanged": 0, "brightness": 0, "blur": 0}, "elapsed_seconds": 57.639381632208824}
+group=B05 epoch=2 step=1/706 loss=1.767808 lr=0.000772 elapsed=58.2s
+group=B05 epoch=2 step=100/706 loss=1.671632 lr=0.000739 elapsed=66.5s
+group=B05 epoch=2 step=200/706 loss=1.662278 lr=0.000706 elapsed=74.9s
+group=B05 epoch=2 step=300/706 loss=1.665812 lr=0.000673 elapsed=83.2s
+group=B05 epoch=2 step=400/706 loss=1.669996 lr=0.000640 elapsed=91.5s
+group=B05 epoch=2 step=500/706 loss=1.665134 lr=0.000606 elapsed=99.7s
+group=B05 epoch=2 step=600/706 loss=1.666562 lr=0.000572 elapsed=108.0s
+group=B05 epoch=2 step=700/706 loss=1.668431 lr=0.000538 elapsed=116.4s
+EPOCH_DONE {"epoch": 2, "steps": 706, "mean_total_loss": 1.6682052063536712, "mean_base_loss": 1.664342867078592, "mean_distill_extra": 0.007724671579090081, "last_lr": 0.0005362282900387071, "augmented_samples": {"unchanged": 0, "brightness": 0, "blur": 0}, "elapsed_seconds": 116.90502255409956}
+group=B05 epoch=3 step=1/706 loss=1.790753 lr=0.000536 elapsed=117.5s
+group=B05 epoch=3 step=100/706 loss=1.668277 lr=0.000502 elapsed=125.8s
+group=B05 epoch=3 step=200/706 loss=1.672701 lr=0.000467 elapsed=134.2s
+group=B05 epoch=3 step=300/706 loss=1.668674 lr=0.000433 elapsed=142.6s
+group=B05 epoch=3 step=400/706 loss=1.667957 lr=0.000397 elapsed=151.0s
+group=B05 epoch=3 step=500/706 loss=1.668680 lr=0.000362 elapsed=159.5s
+group=B05 epoch=3 step=600/706 loss=1.666200 lr=0.000326 elapsed=168.2s
+group=B05 epoch=3 step=700/706 loss=1.663295 lr=0.000290 elapsed=176.8s
+EPOCH_DONE {"epoch": 3, "steps": 706, "mean_total_loss": 1.6632357108018891, "mean_base_loss": 1.6596278610715784, "mean_distill_extra": 0.007215704080957402, "last_lr": 0.0002875406494221263, "augmented_samples": {"unchanged": 0, "brightness": 0, "blur": 0}, "elapsed_seconds": 177.4102854207158}
+group=B05 epoch=4 step=1/706 loss=1.628393 lr=0.000287 elapsed=178.0s
+group=B05 epoch=4 step=100/706 loss=1.645839 lr=0.000251 elapsed=186.5s
+group=B05 epoch=4 step=200/706 loss=1.646953 lr=0.000213 elapsed=195.4s
+group=B05 epoch=4 step=300/706 loss=1.651592 lr=0.000175 elapsed=203.8s
+group=B05 epoch=4 step=400/706 loss=1.653890 lr=0.000136 elapsed=212.2s
+group=B05 epoch=4 step=500/706 loss=1.654842 lr=0.000095 elapsed=220.6s
+group=B05 epoch=4 step=600/706 loss=1.658158 lr=0.000053 elapsed=228.9s
+group=B05 epoch=4 step=700/706 loss=1.658681 lr=0.000005 elapsed=237.3s
+EPOCH_DONE {"epoch": 4, "steps": 706, "mean_total_loss": 1.6585998977547665, "mean_base_loss": 1.6554172071113802, "mean_distill_extra": 0.006365381365262035, "last_lr": 7.838298111826461e-07, "augmented_samples": {"unchanged": 0, "brightness": 0, "blur": 0}, "elapsed_seconds": 237.7372403293848}
+TRAIN_DONE B05 elapsed=237.8s head_sha256=e9808e9abac72dcccd99788f793e8f0a8e4709ee535ee1c62598abea1a565246

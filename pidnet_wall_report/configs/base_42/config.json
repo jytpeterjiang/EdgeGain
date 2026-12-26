@@ -1,0 +1,21 @@
+{
+  "out": "/root/autodl-tmp/pidnet_wall/runs/base_42",
+  "workers": 4,
+  "smoke": false,
+  "val": true,
+  "seed": 42,
+  "train": 2825,
+  "dev": 150,
+  "batch": 4,
+  "lr": 0.001,
+  "band_r": 4,
+  "weights": [
+    0,
+    2
+  ],
+  "epochs": 4,
+  "void_excluded": true,
+  "device": "cuda",
+  "torch": "2.5.1+cu124",
+  "pid": "b51aa935bdb64a0779d776f38267fd49f7cce59413910abbbf0a74934b3d7c01"
+}

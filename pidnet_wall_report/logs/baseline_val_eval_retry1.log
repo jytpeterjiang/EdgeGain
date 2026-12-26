@@ -1,0 +1,137 @@
+NVIDIA GeForce RTX 4090 2.5.1+cu124 12.4
+val 1/500 frankfurt_000000_000294 elapsed=1.6s
+val 25/500 frankfurt_000000_011074 elapsed=22.9s
+val 50/500 frankfurt_000000_022797 elapsed=44.9s
+val 75/500 frankfurt_000001_010156 elapsed=66.8s
+val 100/500 frankfurt_000001_017101 elapsed=87.6s
+val 125/500 frankfurt_000001_029236 elapsed=109.2s
+val 150/500 frankfurt_000001_041354 elapsed=130.5s
+val 175/500 frankfurt_000001_049698 elapsed=152.3s
+val 200/500 frankfurt_000001_057954 elapsed=174.2s
+val 225/500 frankfurt_000001_064925 elapsed=196.1s
+val 250/500 frankfurt_000001_073464 elapsed=217.2s
+val 275/500 lindau_000007_000019 elapsed=238.6s
+val 300/500 lindau_000032_000019 elapsed=259.6s
+val 325/500 lindau_000057_000019 elapsed=279.5s
+val 350/500 munster_000023_000019 elapsed=301.3s
+val 375/500 munster_000048_000019 elapsed=323.7s
+val 400/500 munster_000073_000019 elapsed=345.3s
+val 425/500 munster_000098_000019 elapsed=367.2s
+val 450/500 munster_000123_000019 elapsed=389.3s
+val 475/500 munster_000148_000019 elapsed=410.9s
+val 500/500 munster_000173_000019 elapsed=432.8s
+[
+  {
+    "split": "val",
+    "n_images": 500,
+    "model": "official",
+    "mIoU": 0.7875813186039686,
+    "boundary_mIoU": 0.25169036776654674,
+    "thin_mIoU": 0.7197930424589396,
+    "thin_boundary_mIoU": 0.314850084776615,
+    "wall_iou": 0.5663557505748635,
+    "boundary_wall_iou": 0.1253389915196124,
+    "pixel_accuracy": 0.9619008924911655,
+    "inner_area": 5635905,
+    "inner_errors": 1774168,
+    "outer_area": 1082410,
+    "outer_errors": 681185,
+    "wall_pixels": 6718315,
+    "wall_fp": 808689,
+    "inner_error_rate": 0.31479735730109004,
+    "outer_error_rate": 0.6293225302796537,
+    "wall_fp_per_1000_inner": 143.48875646413487,
+    "new_wrong_vs_official": 0,
+    "fixed_vs_official": 0,
+    "net_new_wrong_vs_official": 0,
+    "new_wrong_vs_native_2": 48305,
+    "fixed_vs_native_2": 202047,
+    "net_new_wrong_vs_native_2": -153742,
+    "inner_neighbour_change_mean": 0.015852372454365642
+  },
+  {
+    "split": "val",
+    "n_images": 500,
+    "model": "native_0",
+    "mIoU": 0.7880827287488451,
+    "boundary_mIoU": 0.2536696375527179,
+    "thin_mIoU": 0.7237890677546535,
+    "thin_boundary_mIoU": 0.31915231107997105,
+    "wall_iou": 0.5578808850309862,
+    "boundary_wall_iou": 0.1274351616876532,
+    "pixel_accuracy": 0.9620245715678258,
+    "inner_area": 5635905,
+    "inner_errors": 1860101,
+    "outer_area": 1082410,
+    "outer_errors": 678099,
+    "wall_pixels": 6718315,
+    "wall_fp": 774530,
+    "inner_error_rate": 0.3300447754176126,
+    "outer_error_rate": 0.6264714849271533,
+    "wall_fp_per_1000_inner": 137.4277955359432,
+    "new_wrong_vs_official": 133654,
+    "fixed_vs_official": 47721,
+    "net_new_wrong_vs_official": 85933,
+    "new_wrong_vs_native_2": 11617,
+    "fixed_vs_native_2": 79426,
+    "net_new_wrong_vs_native_2": -67809,
+    "inner_neighbour_change_mean": 0.015719845223185838
+  },
+  {
+    "split": "val",
+    "n_images": 500,
+    "model": "native_2",
+    "mIoU": 0.7875492607808677,
+    "boundary_mIoU": 0.25812341907299946,
+    "thin_mIoU": 0.7236612167037221,
+    "thin_boundary_mIoU": 0.3243555919258776,
+    "wall_iou": 0.5494830403171799,
+    "boundary_wall_iou": 0.13004897768394882,
+    "pixel_accuracy": 0.9619293510231505,
+    "inner_area": 5635905,
+    "inner_errors": 1927910,
+    "outer_area": 1082410,
+    "outer_errors": 675604,
+    "wall_pixels": 6718315,
+    "wall_fp": 770180,
+    "inner_error_rate": 0.3420763834734617,
+    "outer_error_rate": 0.6241664433994513,
+    "wall_fp_per_1000_inner": 136.65595853727132,
+    "new_wrong_vs_official": 202047,
+    "fixed_vs_official": 48305,
+    "net_new_wrong_vs_official": 153742,
+    "new_wrong_vs_native_2": 0,
+    "fixed_vs_native_2": 0,
+    "net_new_wrong_vs_native_2": 0,
+    "inner_neighbour_change_mean": 0.01590492809594289
+  },
+  {
+    "split": "val",
+    "n_images": 500,
+    "model": "provided_native_2",
+    "mIoU": 0.787105246814467,
+    "boundary_mIoU": 0.2576596141432181,
+    "thin_mIoU": 0.7234369634524499,
+    "thin_boundary_mIoU": 0.3245022789803418,
+    "wall_iou": 0.5538411646783653,
+    "boundary_wall_iou": 0.13065747700599903,
+    "pixel_accuracy": 0.961920045867254,
+    "inner_area": 5635905,
+    "inner_errors": 1883524,
+    "outer_area": 1082410,
+    "outer_errors": 669402,
+    "wall_pixels": 6718315,
+    "wall_fp": 802594,
+    "inner_error_rate": 0.33420080714632344,
+    "outer_error_rate": 0.6184366367642575,
+    "wall_fp_per_1000_inner": 142.4072974970302,
+    "new_wrong_vs_official": 162452,
+    "fixed_vs_official": 53096,
+    "net_new_wrong_vs_official": 109356,
+    "new_wrong_vs_native_2": 5698,
+    "fixed_vs_native_2": 50084,
+    "net_new_wrong_vs_native_2": -44386,
+    "inner_neighbour_change_mean": 0.016518013659083442
+  }
+]
+EVAL_DONE val images=500 elapsed=432.8s

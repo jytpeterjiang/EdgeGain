@@ -1,0 +1,6 @@
+rank,image,city,inner_area,official_inner_errors,legacy_inner_errors,legacy_inner_error_rate_pct,new_wrong_vs_official,fixed_vs_official,net_new_wrong_vs_official,top1_class,top1_count,top2_class,top2_count,top3_class,top3_count
+1,lindau_000047_000019,lindau,515815,139844,257934,50.0051,118267,177,118090,vegetation,192468,building,65466,road,0
+2,lindau_000045_000019,lindau,362152,303787,329342,90.9403,25564,9,25555,building,326881,vegetation,2339,sidewalk,122
+3,lindau_000046_000019,lindau,233716,47651,58192,24.8986,11035,494,10541,vegetation,57218,building,834,road,115
+4,lindau_000016_000019,lindau,345150,23845,31028,8.9897,7212,29,7183,building,21101,vegetation,4851,sidewalk,4238
+5,frankfurt_000001_042098,frankfurt,83314,21989,27758,33.3173,10471,4702,5769,building,23651,fence,3070,sidewalk,655
