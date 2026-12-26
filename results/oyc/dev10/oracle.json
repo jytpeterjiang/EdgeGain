@@ -1,0 +1,10 @@
+{
+  "pid": 32243,
+  "seg": 40001,
+  "forced_choice": 49715,
+  "routing_headroom": 9714,
+  "with_skip": 52411,
+  "pid_wins": 55,
+  "seg_wins": 105,
+  "ties": 29
+}

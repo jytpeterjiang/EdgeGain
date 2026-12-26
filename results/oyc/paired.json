@@ -1,0 +1,268 @@
+{
+  "dev10": {
+    "seg32": {
+      "mIoU": {
+        "wins": 4,
+        "losses": 6,
+        "ties": 0,
+        "mean_diff": 0.00877419226281786
+      },
+      "boundary_mIoU": {
+        "wins": 8,
+        "losses": 2,
+        "ties": 0,
+        "mean_diff": 0.009323031959873176
+      },
+      "thin_boundary_mIoU": {
+        "wins": 7,
+        "losses": 3,
+        "ties": 0,
+        "mean_diff": 0.016278531455290405
+      },
+      "net_per_100": {
+        "wins": 8,
+        "losses": 2,
+        "ties": 0,
+        "mean_diff": 2.4061711408970243
+      }
+    },
+    "pid64": {
+      "mIoU": {
+        "wins": 9,
+        "losses": 1,
+        "ties": 0,
+        "mean_diff": 0.02650344047283971
+      },
+      "boundary_mIoU": {
+        "wins": 7,
+        "losses": 3,
+        "ties": 0,
+        "mean_diff": 0.0027086386685371442
+      },
+      "thin_boundary_mIoU": {
+        "wins": 6,
+        "losses": 4,
+        "ties": 0,
+        "mean_diff": 0.0010439648591952732
+      },
+      "net_per_100": {
+        "wins": 6,
+        "losses": 4,
+        "ties": 0,
+        "mean_diff": 0.9866255536460156
+      }
+    }
+  },
+  "dev30": {
+    "seg32": {
+      "mIoU": {
+        "wins": 15,
+        "losses": 15,
+        "ties": 0,
+        "mean_diff": 0.006835109912887544
+      },
+      "boundary_mIoU": {
+        "wins": 23,
+        "losses": 7,
+        "ties": 0,
+        "mean_diff": 0.012262217901306582
+      },
+      "thin_boundary_mIoU": {
+        "wins": 20,
+        "losses": 10,
+        "ties": 0,
+        "mean_diff": 0.008480846490873573
+      },
+      "net_per_100": {
+        "wins": 27,
+        "losses": 3,
+        "ties": 0,
+        "mean_diff": 4.233436329624925
+      }
+    },
+    "pid64": {
+      "mIoU": {
+        "wins": 25,
+        "losses": 5,
+        "ties": 0,
+        "mean_diff": 0.03370407378295853
+      },
+      "boundary_mIoU": {
+        "wins": 22,
+        "losses": 8,
+        "ties": 0,
+        "mean_diff": 0.006493526237978251
+      },
+      "thin_boundary_mIoU": {
+        "wins": 19,
+        "losses": 11,
+        "ties": 0,
+        "mean_diff": 0.000775815656672419
+      },
+      "net_per_100": {
+        "wins": 22,
+        "losses": 8,
+        "ties": 0,
+        "mean_diff": 1.2382794711395675
+      }
+    }
+  },
+  "val100": {
+    "seg32": {
+      "mIoU": {
+        "wins": 46,
+        "losses": 54,
+        "ties": 0,
+        "mean_diff": -0.002183589579783734
+      },
+      "boundary_mIoU": {
+        "wins": 69,
+        "losses": 31,
+        "ties": 0,
+        "mean_diff": 0.005464553217763435
+      },
+      "thin_boundary_mIoU": {
+        "wins": 66,
+        "losses": 31,
+        "ties": 3,
+        "mean_diff": 0.0021241737238706566
+      },
+      "net_per_100": {
+        "wins": 77,
+        "losses": 23,
+        "ties": 0,
+        "mean_diff": 5.567860660801222
+      }
+    },
+    "pid64": {
+      "mIoU": {
+        "wins": 64,
+        "losses": 36,
+        "ties": 0,
+        "mean_diff": 0.01283795650761881
+      },
+      "boundary_mIoU": {
+        "wins": 58,
+        "losses": 42,
+        "ties": 0,
+        "mean_diff": 0.0026110137757801364
+      },
+      "thin_boundary_mIoU": {
+        "wins": 53,
+        "losses": 44,
+        "ties": 3,
+        "mean_diff": 0.0006568547764379017
+      },
+      "net_per_100": {
+        "wins": 70,
+        "losses": 30,
+        "ties": 0,
+        "mean_diff": 1.2962935042433137
+      }
+    }
+  },
+  "trees_dev": {
+    "mIoU": {
+      "wins": 7,
+      "losses": 23,
+      "ties": 0,
+      "mean_diff": -0.00339195499539528
+    },
+    "boundary_mIoU": {
+      "wins": 7,
+      "losses": 23,
+      "ties": 0,
+      "mean_diff": -0.002037268312468063
+    },
+    "thin_boundary_mIoU": {
+      "wins": 13,
+      "losses": 17,
+      "ties": 0,
+      "mean_diff": -0.00018240242603390327
+    },
+    "net_per_100": {
+      "wins": 13,
+      "losses": 17,
+      "ties": 0,
+      "mean_diff": 0.08533128745936848
+    }
+  },
+  "trees_val100": {
+    "mIoU": {
+      "wins": 37,
+      "losses": 63,
+      "ties": 0,
+      "mean_diff": 0.000586864140328055
+    },
+    "boundary_mIoU": {
+      "wins": 58,
+      "losses": 42,
+      "ties": 0,
+      "mean_diff": 0.0010458217955767774
+    },
+    "thin_boundary_mIoU": {
+      "wins": 59,
+      "losses": 39,
+      "ties": 2,
+      "mean_diff": 0.001292099382652975
+    },
+    "net_per_100": {
+      "wins": 48,
+      "losses": 52,
+      "ties": 0,
+      "mean_diff": 0.15392662353628278
+    }
+  },
+  "trees_oldalign_dev": {
+    "mIoU": {
+      "wins": 7,
+      "losses": 23,
+      "ties": 0,
+      "mean_diff": -0.002333353539124409
+    },
+    "boundary_mIoU": {
+      "wins": 5,
+      "losses": 25,
+      "ties": 0,
+      "mean_diff": -0.0025867161772396056
+    },
+    "thin_boundary_mIoU": {
+      "wins": 12,
+      "losses": 18,
+      "ties": 0,
+      "mean_diff": -0.0023199444363747788
+    },
+    "net_per_100": {
+      "wins": 14,
+      "losses": 16,
+      "ties": 0,
+      "mean_diff": -0.049631058374330315
+    }
+  },
+  "trees_oldalign_val100": {
+    "mIoU": {
+      "wins": 38,
+      "losses": 62,
+      "ties": 0,
+      "mean_diff": -0.0003136170541992217
+    },
+    "boundary_mIoU": {
+      "wins": 50,
+      "losses": 50,
+      "ties": 0,
+      "mean_diff": 0.00031611829571548763
+    },
+    "thin_boundary_mIoU": {
+      "wins": 59,
+      "losses": 40,
+      "ties": 1,
+      "mean_diff": -0.0002827208622826202
+    },
+    "net_per_100": {
+      "wins": 43,
+      "losses": 57,
+      "ties": 0,
+      "mean_diff": -0.2561288179354867
+    }
+  }
+}

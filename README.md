@@ -2,6 +2,22 @@
 
 DDL: 2026.12.28 23:59 [iSpace](https://ispace.bnbu.edu.cn/mod/assign/view.php?id=406995)
 
+## oyc 分支 · Cityscapes 语义边缘精修实验
+
+**[完整中文实验报告](results/oyc/README.md)** · [复现方法与代码](src/oyc/README.md) · [逐图统计](results/oyc/val100/per_image.csv) · [逐块统计](results/oyc/val100/tiles.csv)
+
+本轮用 RTX 5090 分别比较了局部高清模型、边缘选点策略和分割头训练方法。下表数字均为边缘 mIoU。
+
+| 实验 | 对照组 | 实验组 | 结果与代价 |
+|---|---|---|---|
+| [同位置局部精修 · 100 张](results/oyc/val100/summary.csv) | PIDNet-S 11.63% | SegFormer-B0 12.46% | 69 张改善。局部方案 135.61 ms，高清整图 PIDNet-S 57.37 ms、25.25% |
+| [修正忽略标注后的离线选点 · 100 张](results/oyc/trees/val100/summary.csv) | 像素收益 13.92% | 联合收益 14.10% | 随机选点达 16.07%，仍需检查轮廓连续性 |
+| [原生尺度分割头消融 · 500 张](results/oyc/heads/val.csv) | 普通微调 25.31% | 边界监督 25.77% | 全图 mIoU 下降 0.04 个百分点，推理结构不变 |
+
+**结论**　就本次测试的局部模型而言，SegFormer-B0 改善了边缘精度，但没实现整图加速。若优先提高单次整图推理的边缘质量，建议保留边界监督微调。三组实验独立进行，没有训练双模型路由器。
+
+---
+
 ## 1. Project Overview
 
 Your project must investigate a scientific question. It is not enough to do a literature review, nor to directly reimplement a method without making any changes to it. A good project is one where you have scoped out a reasonable problem and demonstrated first experimental evidence that your proposal is viable.

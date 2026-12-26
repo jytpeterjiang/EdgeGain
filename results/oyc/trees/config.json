@@ -1,0 +1,11 @@
+{
+  "align_corners": true,
+  "structure_weight": 0.3,
+  "seed": 42,
+  "void_excluded": true,
+  "torch": "2.7.1+cu128",
+  "pid_sha256": "b51aa935bdb64a0779d776f38267fd49f7cce59413910abbbf0a74934b3d7c01",
+  "fit": 100,
+  "dev": 30,
+  "val100": 100
+}

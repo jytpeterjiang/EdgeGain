@@ -198,7 +198,8 @@ def structure_gain(a, high, gt, idx):
     n_valid = np.zeros(len(idx), np.float32)
     for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
         rn, cn = rp + dr, cp + dc
-        valid = pad_g[rn, cn] >= 0
+        neighbor_gt = pad_g[rn, cn]
+        valid = (neighbor_gt >= 0) & (neighbor_gt != 255)
         gt_same = pad_g[rn, cn] == g32.ravel()[idx]
         before_same = pad_a[rn, cn] == a32.ravel()[idx]
         after_same = pad_a[rn, cn] == h32.ravel()[idx]
@@ -516,7 +517,15 @@ def self_test():
     assert np.isclose(j4, 0.7) and np.isclose(j5, 0.4)
     # 无有效邻居与忽略邻居的处理
     assert structure_gain(np.zeros((1,1),int), np.ones((1,1),int), np.array([[0]]), np.array([0]))[0] == 0.0
-    print("Synthetic checks passed. No real model inference was run.")
+    a = np.zeros((3,3), int)
+    h = a.copy()
+    h[1,1] = 1
+    g = np.full_like(a, 255)
+    g[1,1] = 1
+    assert structure_gain(a,h,g,np.array([4]))[0] == 0
+    g[0,1] = 1
+    assert structure_gain(a,h,g,np.array([4]))[0] == -1
+    print("Synthetic checks passed, including ignored neighbors. No real model inference was run.")
 
 
 def main():
