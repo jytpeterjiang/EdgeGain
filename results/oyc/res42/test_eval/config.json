@@ -1,0 +1,31 @@
+{
+  "mode": "eval",
+  "edge": "runs/heads/native_2_ep4.pt",
+  "out": "runs/res42/test_eval",
+  "ckpt": "runs/res42/test_train/epoch1.pt",
+  "models": [
+    "E2",
+    "E3",
+    "E4",
+    "E5"
+  ],
+  "split": "edge_dev",
+  "n": 2,
+  "epochs": 4,
+  "batch": 2,
+  "lr": 0.0003,
+  "alpha": 0.5,
+  "lam": 1.0,
+  "k": 2048,
+  "seed": 42,
+  "torch": "2.7.1+cu128",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "pid_hash": "b51aa935bdb64a0779d776f38267fd49f7cce59413910abbbf0a74934b3d7c01",
+  "edge_hash": "5b474ac3a73633bdcdd568cc599e17677c99a29d53fca3bfd8966dcbbc316e76",
+  "images": [
+    "aachen_000146_000019_leftImg8bit",
+    "bochum_000000_003674_leftImg8bit"
+  ],
+  "ckpt_hash": "c8f0b4f72167ed33fe42d428a5bdd69f51b1ebe57bb03e4d360dc16a5be43e11"
+}

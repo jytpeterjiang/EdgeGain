@@ -4,6 +4,10 @@ DDL: 2026.12.28 23:59 [iSpace](https://ispace.bnbu.edu.cn/mod/assign/view.php?id
 
 ## oyc 分支 · Cityscapes 语义边缘精修实验
 
+**[边界引导的残差式 Transformer 实验建议](results/oyc/res42/README.md)** · [E0–E5 验证结果](results/oyc/res42/val100/summary.csv)
+
+完整方案比 Edge 高 0.00073 个边缘 mIoU 百分点，每图慢约 5 ms，建议保留 Edge。
+
 **[三个 Transformer 方向首轮建议报告](results/oyc/pilot42/README.md)** · [12 组同图对照](results/oyc/pilot42/val100/summary.csv) · [复跑脚本](src/oyc/run_pilot.sh)
 
 在同一批 100 张验证图上，高清边界微调的边缘 mIoU 最高，为 25.831%。自适应路由、点自注意力、交叉注意力均未超过各自对照。建议保留边界微调方案。

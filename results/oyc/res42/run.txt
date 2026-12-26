@@ -1,0 +1,47 @@
+NVIDIA GeForce RTX 5090 2.7.1+cu128 12.8
+E2 identity, gradients, sparse writeback OK 7.707474708557129 7.70134973526001
+E3 identity, gradients, sparse writeback OK 7.707474708557129 7.696493148803711
+E4 identity, gradients, sparse writeback OK 7.8459577560424805 7.835566520690918
+E5 identity, gradients, sparse writeback OK 7.8459577560424805 7.835073471069336
+NVIDIA GeForce RTX 5090 2.7.1+cu128 12.8
+{'epoch': 1, 'E2': 0.9095999002456665, 'E3': 0.9095999002456665, 'E4': 1.0077470541000366, 'E5': 1.0077470541000366}
+NVIDIA GeForce RTX 5090 2.7.1+cu128 12.8
+{'method': 'E0', 'n': 2, 'selected': 0, 'selected_valid': 0, 'changed_valid': 0, 'fixed': 0, 'damaged': 0, 'net_per_100': None, 'mIoU': 0.7664262888603584, 'boundary_mIoU': 0.3049883814470816, 'thin_mIoU': 0.6739077849267423, 'thin_boundary_mIoU': 0.38455389809434215, 'median_ms': 59.6016813069582, 'p90_ms': 59.71950925886631}
+{'method': 'E1', 'n': 2, 'selected': 0, 'selected_valid': 0, 'changed_valid': 0, 'fixed': 0, 'damaged': 0, 'net_per_100': None, 'mIoU': 0.7737954836413039, 'boundary_mIoU': 0.3208821757972059, 'thin_mIoU': 0.717753460849144, 'thin_boundary_mIoU': 0.44738476410534506, 'median_ms': 61.63531914353371, 'p90_ms': 62.81282380223274}
+{'method': 'E2', 'n': 2, 'selected': 4096, 'selected_valid': 2360, 'changed_valid': 260, 'fixed': 143, 'damaged': 101, 'net_per_100': 1.7796610169491525, 'mIoU': 0.7737506516988508, 'boundary_mIoU': 0.32094518323619164, 'thin_mIoU': 0.716990172715465, 'thin_boundary_mIoU': 0.4472969759983847, 'median_ms': 62.867870554327965, 'p90_ms': 63.18955235183239}
+{'method': 'E3', 'n': 2, 'selected': 4096, 'selected_valid': 2360, 'changed_valid': 330, 'fixed': 156, 'damaged': 153, 'net_per_100': 0.1271186440677966, 'mIoU': 0.7736715115830737, 'boundary_mIoU': 0.320701723031824, 'thin_mIoU': 0.7166806279059532, 'thin_boundary_mIoU': 0.44683745418285303, 'median_ms': 67.07257404923439, 'p90_ms': 67.39192083477974}
+{'method': 'E4', 'n': 2, 'selected': 4096, 'selected_valid': 3845, 'changed_valid': 157, 'fixed': 78, 'damaged': 67, 'net_per_100': 0.28608582574772434, 'mIoU': 0.7737284620433468, 'boundary_mIoU': 0.32089018266760394, 'thin_mIoU': 0.7173300749222232, 'thin_boundary_mIoU': 0.4475897764662625, 'median_ms': 63.61408531665802, 'p90_ms': 63.875749707221985}
+{'method': 'E5', 'n': 2, 'selected': 4096, 'selected_valid': 3845, 'changed_valid': 157, 'fixed': 79, 'damaged': 66, 'net_per_100': 0.3381014304291287, 'mIoU': 0.7737329052525636, 'boundary_mIoU': 0.3208905687671108, 'thin_mIoU': 0.7173636764657316, 'thin_boundary_mIoU': 0.44754129810334636, 'median_ms': 63.59564512968063, 'p90_ms': 63.63058239221573}
+NVIDIA GeForce RTX 5090 2.7.1+cu128 12.8
+{'epoch': 1, 'E2': 0.9598334729671478, 'E3': 0.9596744918823242, 'E4': 0.9890984165668487, 'E5': 0.9890953731536866}
+{'epoch': 2, 'E2': 0.9474524486064911, 'E3': 0.9482334470748901, 'E4': 0.9942520129680633, 'E5': 0.9942218506336212}
+{'epoch': 3, 'E2': 0.9608728611469268, 'E3': 0.9607298576831818, 'E4': 0.9697860383987427, 'E5': 0.9697383713722229}
+{'epoch': 4, 'E2': 0.9589710056781768, 'E3': 0.9590442490577697, 'E4': 0.9961411023139953, 'E5': 0.9959774160385132}
+NVIDIA GeForce RTX 5090 2.7.1+cu128 12.8
+evaluated 10
+evaluated 20
+evaluated 30
+{'method': 'E0', 'n': 30, 'selected': 0, 'selected_valid': 0, 'changed_valid': 0, 'fixed': 0, 'damaged': 0, 'net_per_100': None, 'mIoU': 0.8256662161552863, 'boundary_mIoU': 0.29604501013034534, 'thin_mIoU': 0.7582955415615457, 'thin_boundary_mIoU': 0.34711596901728475, 'median_ms': 61.64118833839893, 'p90_ms': 75.12204721570015}
+{'method': 'E1', 'n': 30, 'selected': 0, 'selected_valid': 0, 'changed_valid': 0, 'fixed': 0, 'damaged': 0, 'net_per_100': None, 'mIoU': 0.8324232453441041, 'boundary_mIoU': 0.30800829587885215, 'thin_mIoU': 0.7631784384051187, 'thin_boundary_mIoU': 0.35962545525820283, 'median_ms': 61.986034736037254, 'p90_ms': 75.62313787639141}
+{'method': 'E2', 'n': 30, 'selected': 61440, 'selected_valid': 22910, 'changed_valid': 11326, 'fixed': 5537, 'damaged': 4860, 'net_per_100': 2.955041466608468, 'mIoU': 0.8324033200488112, 'boundary_mIoU': 0.3079475777178133, 'thin_mIoU': 0.7631220013545607, 'thin_boundary_mIoU': 0.35974194009773264, 'median_ms': 67.76614859700203, 'p90_ms': 80.81068322062492}
+{'method': 'E3', 'n': 30, 'selected': 61440, 'selected_valid': 22910, 'changed_valid': 11462, 'fixed': 5517, 'damaged': 5032, 'net_per_100': 2.1169794849410737, 'mIoU': 0.832350806185437, 'boundary_mIoU': 0.30787218689298634, 'thin_mIoU': 0.7630719528572877, 'thin_boundary_mIoU': 0.35956381407921856, 'median_ms': 70.2509731054306, 'p90_ms': 82.39583112299442}
+{'method': 'E4', 'n': 30, 'selected': 61440, 'selected_valid': 54163, 'changed_valid': 22684, 'fixed': 10325, 'damaged': 10252, 'net_per_100': 0.13477835422705536, 'mIoU': 0.832229259739818, 'boundary_mIoU': 0.30748361786176687, 'thin_mIoU': 0.7628431722894757, 'thin_boundary_mIoU': 0.3589893243458034, 'median_ms': 69.40502114593983, 'p90_ms': 80.80689869821072}
+{'method': 'E5', 'n': 30, 'selected': 61440, 'selected_valid': 54163, 'changed_valid': 22676, 'fixed': 10328, 'damaged': 10240, 'net_per_100': 0.1624725366024777, 'mIoU': 0.8322182900265271, 'boundary_mIoU': 0.30747565360404183, 'thin_mIoU': 0.7628513598117488, 'thin_boundary_mIoU': 0.35899561302303645, 'median_ms': 67.78595969080925, 'p90_ms': 79.83585633337498}
+NVIDIA GeForce RTX 5090 2.7.1+cu128 12.8
+evaluated 10
+evaluated 20
+evaluated 30
+evaluated 40
+evaluated 50
+evaluated 60
+evaluated 70
+evaluated 80
+evaluated 90
+evaluated 100
+{'method': 'E0', 'n': 100, 'selected': 0, 'selected_valid': 0, 'changed_valid': 0, 'fixed': 0, 'damaged': 0, 'net_per_100': None, 'mIoU': 0.7949740009102589, 'boundary_mIoU': 0.2524866863587498, 'thin_mIoU': 0.7207086094751594, 'thin_boundary_mIoU': 0.3123607988701555, 'median_ms': 61.865873634815216, 'p90_ms': 66.98549017310143}
+{'method': 'E1', 'n': 100, 'selected': 0, 'selected_valid': 0, 'changed_valid': 0, 'fixed': 0, 'damaged': 0, 'net_per_100': None, 'mIoU': 0.7960732329038066, 'boundary_mIoU': 0.2583129776310556, 'thin_mIoU': 0.7243070502909658, 'thin_boundary_mIoU': 0.32279234525431927, 'median_ms': 61.85177341103554, 'p90_ms': 68.70623789727688}
+{'method': 'E2', 'n': 100, 'selected': 204800, 'selected_valid': 83076, 'changed_valid': 41072, 'fixed': 18826, 'damaged': 17909, 'net_per_100': 1.1038085608358612, 'mIoU': 0.7960992070085355, 'boundary_mIoU': 0.2584209585157055, 'thin_mIoU': 0.7243297052039185, 'thin_boundary_mIoU': 0.3228575077349049, 'median_ms': 65.03164395689964, 'p90_ms': 71.71522341668606}
+{'method': 'E3', 'n': 100, 'selected': 204800, 'selected_valid': 83076, 'changed_valid': 41391, 'fixed': 18960, 'damaged': 18069, 'net_per_100': 1.0725119167990755, 'mIoU': 0.7960898069411124, 'boundary_mIoU': 0.25840551946893586, 'thin_mIoU': 0.7243087905123008, 'thin_boundary_mIoU': 0.3228381872187788, 'median_ms': 67.14430265128613, 'p90_ms': 73.00383225083351}
+{'method': 'E4', 'n': 100, 'selected': 204800, 'selected_valid': 178393, 'changed_valid': 77126, 'fixed': 34440, 'damaged': 33151, 'net_per_100': 0.7225619839343472, 'mIoU': 0.7960827187798187, 'boundary_mIoU': 0.2583103316325874, 'thin_mIoU': 0.7242647978698686, 'thin_boundary_mIoU': 0.32288159094422225, 'median_ms': 66.91650301218033, 'p90_ms': 73.91010746359825}
+{'method': 'E5', 'n': 100, 'selected': 204800, 'selected_valid': 178393, 'changed_valid': 77051, 'fixed': 34414, 'damaged': 33111, 'net_per_100': 0.7304098254976372, 'mIoU': 0.7960849171549259, 'boundary_mIoU': 0.2583202922000968, 'thin_mIoU': 0.7242663420435713, 'thin_boundary_mIoU': 0.3228808998639359, 'median_ms': 66.82149693369865, 'p90_ms': 73.1325589120388}
+DONE
