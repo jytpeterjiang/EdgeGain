@@ -1,0 +1,12 @@
+{
+  "tiles": 557,
+  "skip": 29,
+  "pid": 186,
+  "seg": 342,
+  "pid_net": 79708,
+  "seg_net": 115889,
+  "chosen_net": 111060,
+  "oracle_forced": 142575,
+  "oracle_with_skip": 149439,
+  "missed_on_skip": 108
+}

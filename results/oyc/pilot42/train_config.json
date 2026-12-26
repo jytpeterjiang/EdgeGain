@@ -1,0 +1,37 @@
+{
+  "epochs": 4,
+  "seed": 42,
+  "batch": 2,
+  "lr": 0.0003,
+  "optimizer": "AdamW",
+  "train_images": 100,
+  "crop": [
+    512,
+    1024
+  ],
+  "train_points": [
+    128,
+    256,
+    512
+  ],
+  "eval_points": [
+    512,
+    1024,
+    2048
+  ],
+  "window": 64,
+  "max_group": 64,
+  "max_tiles_per_image": 4,
+  "global_grid": [
+    8,
+    16
+  ],
+  "frozen": true,
+  "params": {
+    "P1": 25875,
+    "P2": 38163,
+    "C1": 25043,
+    "C2": 41555,
+    "C3": 50259
+  }
+}

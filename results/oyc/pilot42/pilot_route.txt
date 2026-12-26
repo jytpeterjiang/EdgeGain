@@ -1,0 +1,13 @@
+NVIDIA GeForce RTX 5090 2.7.1+cu128 12.8
+forced actions agree with low, pid32 and seg32
+10 192
+20 361
+30 555
+40 737
+50 916
+60 1091
+70 1268
+80 1453
+90 1643
+100 1812
+TRAINED 1812

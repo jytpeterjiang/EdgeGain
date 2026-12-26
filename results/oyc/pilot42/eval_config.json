@@ -1,0 +1,16 @@
+{
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "sklearn": "1.6.1",
+  "transformers": "4.51.3",
+  "python": "3.12.3",
+  "numpy": "1.26.4",
+  "edge_sha256": "5b474ac3a73633bdcdd568cc599e17677c99a29d53fca3bfd8966dcbbc316e76",
+  "heads_sha256": "73f30e4c2f6d7f313d92ca25722c7c7321eceede27df7b55b5a6276c56d6c64e",
+  "warmup": 3,
+  "batch": 1,
+  "tile_batch": 8,
+  "fp": "float32",
+  "eval_band_radius": 3
+}

@@ -4,6 +4,12 @@ DDL: 2026.12.28 23:59 [iSpace](https://ispace.bnbu.edu.cn/mod/assign/view.php?id
 
 ## oyc 分支 · Cityscapes 语义边缘精修实验
 
+**[三个 Transformer 方向首轮建议报告](results/oyc/pilot42/README.md)** · [12 组同图对照](results/oyc/pilot42/val100/summary.csv) · [复跑脚本](src/oyc/run_pilot.sh)
+
+在同一批 100 张验证图上，高清边界微调的边缘 mIoU 最高，为 25.831%。自适应路由、点自注意力、交叉注意力均未超过各自对照。建议保留边界微调方案。
+
+### 上轮实验
+
 **[完整中文实验报告](results/oyc/README.md)** · [复现方法与代码](src/oyc/README.md) · [逐图统计](results/oyc/val100/per_image.csv) · [逐块统计](results/oyc/val100/tiles.csv)
 
 本轮用 RTX 5090 分别比较了局部高清模型、边缘选点策略和分割头训练方法。下表数字均为边缘 mIoU。
