@@ -238,9 +238,11 @@ events.out.tfevents.*
 # Local server credentials
 AutoDL.txt
 
-# Datasets (any depth)
-
+# Datasets (any depth) — keep dataset dirs and junctions ignored, track only root data/link.txt
 data/
+!/data/
+/data/*
+!/data/link.txt
 # Experiment caches and NumPy arrays
 cache/
 *.npz
