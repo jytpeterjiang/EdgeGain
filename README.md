@@ -4,6 +4,10 @@ DDL: 2026.12.28 23:59 [iSpace](https://ispace.bnbu.edu.cn/mod/assign/view.php?id
 
 ## oyc 分支 · Cityscapes 语义边缘精修实验
 
+**[最后一轮实验建议 · 双种子、完整 500 张验证](results/oyc/last_semantics/README.md)** · [七组对照](results/oyc/last_semantics/val/summary.md)
+
+本轮 Edge 加 D 分支保护平滑的边缘 mIoU 为 25.80195%，比本轮 Edge 提高 0.02528 个百分点。墙内错误率仍高于官方模型。
+
 **[边界引导的残差式 Transformer 实验建议](results/oyc/res42/README.md)** · [E0–E5 验证结果](results/oyc/res42/val100/summary.csv)
 
 完整方案比 Edge 高 0.00073 个边缘 mIoU 百分点，每图慢约 5 ms，建议保留 Edge。
