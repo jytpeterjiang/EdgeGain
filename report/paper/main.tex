@@ -192,7 +192,7 @@ Figure~\ref{fig:city} shows a limitation of the sparse update. Where E1 labels m
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\linewidth]{figs/bfull_campus.pdf}
-\caption{\textbf{Transfer to an unlabeled campus collection.} Crops from a sports field and a library illustrate different departures from street scenes. Both models outline players in red but assign much of the field to road (purple). The library sign receives fragmented traffic-sign labels (yellow). In the last column, yellow marks enlarged differences between E1 and \ours regardless of correctness. Photographs from the BNBU campus gallery~\cite{bnbuPhotos}.}
+\caption{\textbf{Where the point head edits campus scenes.} We selected a football match (top, enlarged crop) and the BNBU main entrance (bottom) to compare player silhouettes with thin vertical structures. Red denotes people and gray denotes poles. Yellow in the final column highlights label changes from E1 to \ours, enlarged for visibility. Photographs from the BNBU campus gallery~\cite{bnbuPhotos}.}
 \label{fig:campus}
 \end{figure*}
 
@@ -210,7 +210,7 @@ We retrained alternative heads with seeds 42 and 43. Reducing the boundary weigh
 \label{sec:campus}
 We evaluated all 17 photographs selected from seven BNBU gallery pages~\cite{bnbuPhotos}. We resized each image while preserving its aspect ratio and center-cropped to $2048{\times}1024$. We applied E0, E1 and \ours with the Cityscapes weights and no retuning. As the photos lack pixel annotations, we examined label changes and visual failure modes.
 
-Across 17 images, the selector retained 34,724 points and changed 13,187 labels relative to E1, a median of 807 per image. Figure~\ref{fig:campus} illustrates the scale of the intervention. Player contours attract edits, yet the field still inherits the street model's road label. In the sports example, road covers 31.2\% of the full crop. The Cityscapes vocabulary also offers no dedicated category for indoor wayfinding signs. Sparse updates cannot supply missing semantic classes.
+Across 17 images, the selector retained 34,724 points and changed 13,187 labels relative to E1, a median of 807 per image. The two scenes in Fig.~\ref{fig:campus} have similar edit counts but different patterns. In the full football image, 474 of 807 edits switch to or from the person class. At the entrance, 359 of 811 edits involve poles, including 160 switches from pole to vegetation. Both models label most of the central university sign as building. Without ground truth we cannot tell how many edits were beneficial.
 
 \subsection{Limits of the evidence}
 Among the full-data selectors, \ours achieves the best boundary mIoU. Its advantage over a simpler postprocessing approach depends on the metric. Protected smoothing at seed 42 exceeds \ours by 0.016 pp in \bfthree, with a paired interval spanning zero. The heads come from different training runs, so this comparison cannot isolate the two refinements. The five folds provide targets for a single regressor. The bootstrap intervals describe image sampling only. The full pipeline has one training seed, and repeated validation comparisons may favor the selected configuration.
