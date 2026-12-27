@@ -10,3 +10,5 @@
 E6-A2 指精修前正收益选点。E6A 和 E6B 分别指邻域均值和局部交叉注意力。五组实验与后置判断使用 100 张训练版 E2，局部邻域对照使用 500 张训练版 E2。CSV 中的 mIoU 为 0 到 1 的比例，带 pp 的差值以百分点计。
 
 [运行指南与代码](../../../src/oyc/rtx5090/README.md) · [早期实验](../README.md)
+
+小规模试跑记录包括 [蒸馏训练检查](runs/e6_gain_kl/check_l/history.json) 和 [邻域训练检查](runs/context42/smoke2/history.csv)。正式指标取自上表的调试集和验证集。

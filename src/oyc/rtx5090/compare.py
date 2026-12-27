@@ -68,7 +68,7 @@ def preview(path,bgr,gt,preds,mask):
 
 @torch.inference_mode()
 def run(a):
-    files = [(SAMPLE,None)] if a.split=='sample' else pairs(a.split,a.n)
+    files = [(ROOT/'sample.png',None)] if a.split=='sample' else pairs(a.split,a.n)
     init()
     p,s=pidnet(),segformer()
     methods=['low','full','pid32','seg32','pid64']
