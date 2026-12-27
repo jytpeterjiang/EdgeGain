@@ -1,0 +1,20 @@
+{
+  "teacher": "PIDNet-L",
+  "teacher_sha": "276679c2976642d7982fc40ea85df083c69825f43420a6ff0e69ee319075a806",
+  "student": "PIDNet-S",
+  "student_sha": "b51aa935bdb64a0779d776f38267fd49f7cce59413910abbbf0a74934b3d7c01",
+  "smoke": false,
+  "seed": 42,
+  "epochs": 4,
+  "train": 2825,
+  "batch": 4,
+  "workers": 8,
+  "lr": 0.001,
+  "beta": 2,
+  "temperature": 2,
+  "band_weight": 2,
+  "band_radius": 4,
+  "split_sha": "6d1ae55e615950422fcfd462ec4e104ace9e03177ff91bbd6f0f7689fe7b64cd",
+  "torch": "2.7.1+cu128",
+  "gpu": "NVIDIA GeForce RTX 5090"
+}

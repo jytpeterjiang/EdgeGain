@@ -1,0 +1,10 @@
+{
+  "repeat100": {
+    "updates": 1000,
+    "skips": 0
+  },
+  "expand500": {
+    "updates": 1000,
+    "skips": 0
+  }
+}

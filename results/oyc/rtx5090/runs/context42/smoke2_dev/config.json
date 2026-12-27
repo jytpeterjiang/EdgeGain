@@ -1,0 +1,29 @@
+{
+  "mode": "eval",
+  "edge": "runs/heads/native_2_ep4.pt",
+  "out": "runs/context42/smoke2_dev",
+  "ckpt": "runs/context42/smoke2/epoch1.pt",
+  "models": [
+    "E6A",
+    "E6B"
+  ],
+  "split": "edge_dev",
+  "n": 2,
+  "epochs": 4,
+  "batch": 2,
+  "lr": 0.0003,
+  "alpha": 0.5,
+  "lam": 1.0,
+  "k": 2048,
+  "seed": 42,
+  "torch": "2.7.1+cu128",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "pid_hash": "b51aa935bdb64a0779d776f38267fd49f7cce59413910abbbf0a74934b3d7c01",
+  "edge_hash": "5b474ac3a73633bdcdd568cc599e17677c99a29d53fca3bfd8966dcbbc316e76",
+  "images": [
+    "aachen_000146_000019_leftImg8bit",
+    "bochum_000000_003674_leftImg8bit"
+  ],
+  "ckpt_hash": "bf00a9290cd62b38f6c4c09f9c70c9c783d897a60fa793bdac53ed539de2af00"
+}

@@ -1,5 +1,7 @@
 # AutoDL 5090 实验记录 · PIDNet-S 与 SegFormer-B0
 
+[后续实验与结果](rtx5090/README.md)
+
 本次在 NVIDIA GeForce RTX 5090 上实际运行。使用独立环境 PyTorch 2.7.1+cu128、Python 3.12，保留了实例原来的基础镜像。完整依赖见 [environment.txt](environment.txt)。文件清单来自队友的 [PIDNet 分支 e60381f](https://github.com/jytpeterjiang/DLCV_Project/tree/e60381fed0afcec76086f2148ecff478375855d5)。[复跑步骤](../../src/oyc/README.md)和[统计检查](../../src/oyc/verify.py)可直接从本分支使用。
 
 ## 研究问题和实验范围

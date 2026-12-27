@@ -1,0 +1,55 @@
+{
+  "name": "val native_2 minus official reconstructed top-5",
+  "split": "val",
+  "model": "native_2",
+  "base": "official",
+  "ranking_rule": "net_new_wrong = model.inner_errors - base.inner_errors; inner_area>0 and net>0; sort (-net_new_wrong, image)",
+  "inner_definition": "9x9 all-valid-wall erosion; zero outside image; ignore!=wall",
+  "source_csv": "runs/baseline_val_eval_retry1/per_image.csv",
+  "entries": [
+    {
+      "image": "lindau_000047_000019",
+      "inner_area": 515815,
+      "model_inner_errors": 243761,
+      "base_inner_errors": 139844,
+      "net_new_wrong": 103917,
+      "rank": 1
+    },
+    {
+      "image": "lindau_000045_000019",
+      "inner_area": 362152,
+      "model_inner_errors": 334597,
+      "base_inner_errors": 303787,
+      "net_new_wrong": 30810,
+      "rank": 2
+    },
+    {
+      "image": "lindau_000046_000019",
+      "inner_area": 233716,
+      "model_inner_errors": 57508,
+      "base_inner_errors": 47651,
+      "net_new_wrong": 9857,
+      "rank": 3
+    },
+    {
+      "image": "frankfurt_000001_042098",
+      "inner_area": 83314,
+      "model_inner_errors": 29451,
+      "base_inner_errors": 21989,
+      "net_new_wrong": 7462,
+      "rank": 4
+    },
+    {
+      "image": "lindau_000016_000019",
+      "inner_area": 345150,
+      "model_inner_errors": 31063,
+      "base_inner_errors": 23845,
+      "net_new_wrong": 7218,
+      "rank": 5
+    }
+  ],
+  "full_ranked_count": 73,
+  "source_csv_sha256": "d69220e815fdd33ba888a85c6b724623f0273adc105eb266c1346a45ddc69ca8",
+  "model_weight_sha256": "f8f3613192df512fffc6f3451a8f19fa31f516e573144329668148cb842d2842",
+  "base_weight_sha256": "b51aa935bdb64a0779d776f38267fd49f7cce59413910abbbf0a74934b3d7c01"
+}

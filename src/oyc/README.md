@@ -1,5 +1,7 @@
 # 复现实验 · PIDNet-S 与 SegFormer-B0
 
+[后续实验复现指南](rtx5090/README.md)
+
 [实验报告与结论](../../results/oyc/README.md) · [100 张验证子集](../../results/oyc/val100/summary.csv) · [500 张分割头对照](../../results/oyc/heads/val.csv)
 
 ## 无需 GPU 即可核对结果
