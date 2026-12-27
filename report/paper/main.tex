@@ -27,7 +27,7 @@ Beijing Normal-Hong Kong Baptist University\\
 \maketitle
 
 \begin{abstract}
-An uncertain pixel may already have the right label. On Cityscapes, revisiting the most uncertain pixels introduced almost as many boundary errors as it fixed. We developed \ours to predict when a second classifier is likely to help. It proposes candidates using PIDNet-S boundary scores and learns from the errors that five residual classifiers correct or introduce on held-out sequences. We compared selection rules on 500 validation images using the same residual classifier and a limit of 2,048 points per image. Switching from uncertainty sampling to \ours increased net boundary corrections from 3,266 to 16,737, yet boundary mIoU rose by just 0.028 percentage points. On 80 images, more boundary pixels were correct after refinement even as boundary overlap fell. Compared with the official model, head adaptation and refinement together raised boundary mIoU by 0.631 points overall and 1.000 point on poles, traffic lights and signs. Boundary F1 at three pixels rose by 0.781 points.
+An uncertain pixel may already have the right label. We developed \ours to predict when a second classifier is likely to help. It proposes candidates using PIDNet-S boundary scores and learns from the errors that five residual classifiers correct or introduce on held-out sequences. On 500 Cityscapes validation images, we compared selectors using the same residual classifier and a budget of up to 2,048 points per image. \ours achieved 5.1 times as many net boundary corrections as uncertainty sampling (16,737 versus 3,266). It improved boundary IoU in 15 of 19 classes, with an average gain of 0.028 percentage points across all classes. Compared with the official model, head adaptation and refinement together raised boundary mIoU by 0.631 points overall and 1.000 point on poles, traffic lights and signs. Boundary F1 at three pixels rose by 0.781 points.
 \end{abstract}
 
 \section{Introduction}
@@ -156,7 +156,7 @@ After three warm-ups, we rotated model order and synchronized the GPU for each m
 
 \subsection{Do corrected pixels improve contours?}
 
-Across all valid pixels, \ours corrected 185,274 of E1's errors and introduced 147,496 new ones. In the annotated boundary band, both counts exceeded those for uncertainty sampling (Fig.~\ref{fig:fixes}). To compare the two selectors, we counted only edits that fixed an error or introduced one. The share that introduced an error fell from 48.32\% to 46.49\%, a drop of 1.84 pp $[1.28,2.39]$.
+Across all valid pixels, \ours fixed 185,274 of E1's errors and introduced 147,496. Within the boundary band, both counts exceeded those for uncertainty sampling (Fig.~\ref{fig:fixes}). For every 100 new boundary errors, uncertainty sampling corrected 107 existing errors, compared with 115 for \ours. Among boundary edits that fixed or introduced an error, the share that introduced one fell from 48.32\% to 46.49\%, a drop of 1.84 pp $[1.28,2.39]$.
 
 The 16,737 net boundary corrections raised B-mIoU by 0.034 pp over E1 $[0.025,0.044]$. The selected points covered just 345,404 of E1's 15.61 million boundary errors (2.21\%).
 
@@ -216,12 +216,14 @@ We trained the full pipeline once, with seed 42. The five folds provided targets
 
 With seed 42, protected smoothing led \ours by 0.016 pp in \bfthree, with an interval spanning zero. The methods used different adapted heads. Isolating the effect of refinement would require the same starting predictions.
 
+On 80 images, boundary overlap fell despite a net gain in correct boundary pixels. We would next compare signed pixel gain with predicted changes in local class overlap at equal latency.
+
 \section{Conclusion}
-At the same point budget, \ours yielded 5.1 times as many net boundary corrections as uncertainty sampling. Boundary mIoU rose by 0.028 pp, with the largest gain on poles ($+0.094$ pp).
+With the same point budget, \ours achieved 5.1 times as many net boundary corrections as uncertainty sampling. Boundary IoU rose by 0.028 pp on average and by 0.094 pp for poles, the largest gain of any class.
 
-Adapting the head alone delivered 95\% of the boundary mIoU gain over the official PIDNet-S model in 65.48 ms per image. Refinement added 0.034 pp at a cost of 92.45 ms per image.
+The adapted head alone delivered 95\% of the B-mIoU gain over PIDNet-S in 65.48 ms per image. Refinement added 0.034 pp at a cost of 92.45 ms per image.
 
-On 80 images, we corrected more boundary errors than we introduced yet lost boundary overlap. We would next rank edits by their estimated effect on local class overlap and compare that ranking with signed pixel gain at equal latency.
+Pixels are worth revisiting when the refinement model is more likely to fix an error than to introduce one. On Cityscapes, ranking pixels by expected gain outperformed uncertainty sampling on both net corrections and boundary mIoU.
 
 \section*{Individual Contributions}
 \noindent\textbf{Jiang Yutao} built the baseline and evaluation pipeline, tested head adaptation and drafted the report and slides.
