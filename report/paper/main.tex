@@ -5,20 +5,20 @@
 \input{preamble}
 \definecolor{ink}{HTML}{164C67}
 \usepackage[breaklinks,colorlinks,allcolors=ink]{hyperref}
-\hypersetup{pdftitle={Which Pixels Are Worth Refining? Boundary-Guided Gain Prediction for PIDNet-S},
-  pdfauthor={Jiang Yutao, Ou Yichen, Cheng Guanghui}}
+\hypersetup{pdftitle={Which Pixels Are Worth Refining? EdgeGain: Boundary-Guided Gain Prediction for PIDNet-S},
+  pdfauthor={Yutao Jiang, Yichen Ou, Guanghui Cheng}}
 \def\confName{CVPR}
 \def\confYear{2026}
-\newcommand{\ours}{B-full\xspace}
+\newcommand{\ours}{\mbox{EdgeGain}\xspace}
 \newcommand{\bfthree}{BF1@3\xspace}
 \setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
 \setlength{\dbltextfloatsep}{11pt plus 2pt minus 2pt}
 \setlength{\intextsep}{8pt plus 2pt minus 2pt}
 \hfuzz=0.3pt
 
-\title{Which Pixels Are Worth Refining?\\Boundary-Guided Gain Prediction for PIDNet-S}
+\title{Which Pixels Are Worth Refining?\\\ours: Boundary-Guided Gain Prediction for PIDNet-S}
 \author{\begin{tabular}{ccc}
-Jiang Yutao & Ou Yichen & Cheng Guanghui\\
+Yutao Jiang & Yichen Ou & Guanghui Cheng\\
 \normalsize 2430026079 & \normalsize 2430026159 & \normalsize 2430026010
 \end{tabular}\\[3pt]
 Beijing Normal-Hong Kong Baptist University\\
@@ -27,7 +27,7 @@ Beijing Normal-Hong Kong Baptist University\\
 \maketitle
 
 \begin{abstract}
-An uncertain pixel may already have the right label. We developed \ours to predict when a second classifier is likely to help. It proposes candidates using PIDNet-S boundary scores and learns from the errors that five residual classifiers correct or introduce on held-out sequences. On 500 Cityscapes validation images, we compared selectors using the same residual classifier and a budget of up to 2,048 points per image. \ours achieved 5.1 times as many net boundary corrections as uncertainty sampling (16,737 versus 3,266). It improved boundary IoU in 15 of 19 classes, with an average gain of 0.028 percentage points across all classes. Compared with the official model, head adaptation and refinement together raised boundary mIoU by 0.631 points overall and 1.000 point on poles, traffic lights and signs. Boundary F1 at three pixels rose by 0.781 points.
+An uncertain pixel may already have the right label. We propose \ours, a boundary-guided point selection method that predicts the expected benefit of refining individual pixels. It proposes candidates using PIDNet-S boundary scores and learns from the errors that five residual classifiers correct or introduce on held-out sequences. On 500 Cityscapes validation images, we compared selectors using the same residual classifier and a budget of up to 2,048 points per image. \ours achieved 5.1 times as many net boundary corrections as uncertainty sampling (16,737 versus 3,266). It improved boundary IoU in 15 of 19 classes, with an average gain of 0.028 percentage points across all classes. Compared with the official model, head adaptation and refinement together raised boundary mIoU by 0.631 points overall and 1.000 point on poles, traffic lights and signs. Boundary F1 at three pixels rose by 0.781 points.
 \end{abstract}
 
 \section{Introduction}
@@ -45,11 +45,11 @@ Revisiting uncertain pixels can also undo correct predictions. On Cityscapes, ou
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\linewidth]{figs/bfull_pipeline.pdf}
-\caption{\textbf{Point selection in \ours.} The top row shows a Cityscapes crop and its inference maps. Brighter pixels indicate greater uncertainty or boundary probability. Yellow marks candidate and selected points, enlarged for visibility. Counts refer to the full image. Below, five temporary heads supply training targets for the regressor. At inference, a single head trained on all training images refines the selected points.}
+\caption{\textbf{Point selection in \ours.} Top, a Cityscapes crop and its inference maps. Brighter pixels indicate higher uncertainty or boundary probability. Yellow marks candidate and selected points, enlarged for visibility. Counts refer to the full image. Below, five temporary heads supply targets for the regressor. At inference, one head trained on all training images refines the selected points.}
 \label{fig:pipeline}
 \end{figure*}
 
-We use PIDNet-S~\cite{xu2023pidnet} to locate likely contours and learn to rank pixels by the expected benefit of a second prediction. Keeping the classifier fixed, we test whether this ranking yields more corrections per new error and whether those corrections improve contour overlap and alignment.
+\ours uses PIDNet-S~\cite{xu2023pidnet} to locate likely contours and learns to rank pixels by the expected benefit of a second prediction. Keeping the classifier fixed, we test whether this ranking yields more corrections per new error and whether those corrections improve contour overlap and alignment.
 
 \section{Related Work}
 \textbf{Boundary supervision.}
@@ -89,7 +89,7 @@ For each point, we bilinearly sample 32 features from the stride-four map and co
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Cityscapes validation, 500 images.} The last three rows share the adapted head and residual MLP. Thin B averages boundary IoU over poles, traffic lights and signs. Valid and Band hit report the percentages of all selected points with valid labels and in the valid boundary band, respectively. IoUs are percentages. Median times on an RTX 5090 include selection and transfers. We compute differences before rounding.}
+\caption{\textbf{Cityscapes validation, 500 images.} The last three rows share the adapted head and MLP. Thin B averages boundary IoU for poles, traffic lights and signs. Valid and Band hit give the percentages of selected points with valid labels and in the valid boundary band, respectively. IoUs are percentages. RTX 5090 times include selection and transfers. We compute differences before rounding.}
 \label{tab:main}
 \small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
@@ -135,7 +135,7 @@ Following Gated-SCNN~\cite{takikawa2019gated}, we measure contour F1 at a three-
 
 \subsection{How much does each stage contribute?}
 \textbf{Head adaptation.}
-Compared with the official model, \ours improved boundary IoU in 18 of 19 classes. Poles gained the most ($+1.242$ percentage points, pp). B-mIoU rose by 0.631 pp $[0.470,0.802]$ overall and by 1.000 pp $[0.879,1.119]$ on the three thin classes. Adapting the head alone accounted for 0.597 pp of the overall gain. To isolate the effect of the band loss, we trained a second head with OHEM alone on the same features and crops. It reached 25.309\% B-mIoU. Adding the band loss raised this score by 0.457 pp.
+Compared with E0, \ours improved boundary IoU in 18 of 19 classes. Poles gained the most ($+1.242$ percentage points, pp). B-mIoU rose by 0.631 pp $[0.470,0.802]$ overall and by 1.000 pp $[0.879,1.119]$ on the three thin classes. Head adaptation accounted for 0.597 pp of the overall gain. On the same features and crops, a head trained with OHEM alone reached 25.309\% B-mIoU. The band loss added 0.457 pp.
 
 \textbf{Point selection.}
 Under uncertainty sampling, only 40.44\% of selected points had valid annotations. With \ours this rose to 82.37\% (Table~\ref{tab:main}). Among those valid points, the fraction on annotated boundaries rose from 52.48\% to 70.75\%. Both selectors relied solely on model outputs.
@@ -189,7 +189,7 @@ In the Lindau example (Fig.~\ref{fig:city}), E1 labeled much of a wall as vegeta
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\linewidth]{figs/bfull_campus.pdf}
-\caption{\textbf{Point selection on campus.} The top row shows the full football photograph and the bottom row shows the main entrance~\cite{bnbuPhotos}. Red denotes people and gray denotes poles. The middle columns compare the official model with \ours. The enlarged yellow marks at right show where \ours changed the predictions of the adapted head (E1).}
+\caption{\textbf{\ours on campus.} The full football photograph (top) and main entrance (bottom) come from the BNBU gallery~\cite{bnbuPhotos}. Red denotes people and gray denotes poles. Enlarged yellow marks show where \ours changed the adapted head's predictions (E1).}
 \label{fig:campus}
 \end{figure*}
 
@@ -226,11 +226,11 @@ The adapted head alone delivered 95\% of the B-mIoU gain over PIDNet-S in 65.48 
 Pixels are worth revisiting when the refinement model is more likely to fix an error than to introduce one. On Cityscapes, combining boundary guidance with expected gain prediction outperformed uncertainty sampling in both net boundary corrections and boundary mIoU.
 
 \section*{Individual Contributions}
-\noindent\textbf{Jiang Yutao} built the baseline and evaluation pipeline, tested head adaptation and drafted the report and slides.
+\noindent\textbf{Yutao Jiang} built the baseline and evaluation pipeline, tested head adaptation and drafted the report and slides.
 
-\noindent\textbf{Ou Yichen} evaluated local models, residual point heads and attention, then ran the two-seed controls and analyzed wall errors and smoothing.
+\noindent\textbf{Yichen Ou} evaluated local models, residual point heads and attention, then ran the two-seed controls and analyzed wall errors and smoothing.
 
-\noindent\textbf{Cheng Guanghui} developed boundary-guided gain prediction, trained \ours with five-fold targets and evaluated difficult scenes, boundary F1 and ASSD.
+\noindent\textbf{Guanghui Cheng} developed boundary-guided gain prediction, trained \ours with five-fold targets and evaluated difficult scenes, boundary F1 and ASSD.
 
 \clearpage
 \balance
