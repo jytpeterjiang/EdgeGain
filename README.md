@@ -4,6 +4,10 @@ DDL: 2026.12.28 23:59 [iSpace](https://ispace.bnbu.edu.cn/mod/assign/view.php?id
 
 ## oyc 分支 · Cityscapes 语义边缘精修实验
 
+**[ASSD 与 Boundary F1 对照实验](results/oyc/rtx5090/runs/contours42/README.md)** · [逐类结果](results/oyc/rtx5090/runs/contours42/per_class.csv)
+
+完整验证集上，B_full 与 D 分支保护平滑相对官方 PIDNet-S 的 BF1@3 分别提高 0.781 和 0.797 个百分点。两者的 ASSD 差值区间均跨零。
+
 **[最后一轮实验建议 · 双种子、完整 500 张验证](results/oyc/last_semantics/README.md)** · [七组对照](results/oyc/last_semantics/val/summary.md)
 
 本轮 Edge 加 D 分支保护平滑的边缘 mIoU 为 25.80195%，比本轮 Edge 提高 0.02528 个百分点。墙内错误率仍高于官方模型。

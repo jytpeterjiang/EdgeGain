@@ -1,0 +1,32 @@
+Synthetic tests passed
+NVIDIA GeForce RTX 5090 2.7.1+cu128 12.8
+Trial passed
+25 inference completed
+50 inference completed
+75 inference completed
+100 inference completed
+125 inference completed
+150 inference completed
+175 inference completed
+200 inference completed
+225 inference completed
+250 inference completed
+275 inference completed
+300 inference completed
+325 inference completed
+350 inference completed
+375 inference completed
+400 inference completed
+425 inference completed
+450 inference completed
+475 inference completed
+500 inference completed
+Done
+Legacy check [[-1.05158918e-06  3.02593770e-06 -7.28543057e-08]
+ [ 3.74100622e-06 -3.35176236e-06  3.86822249e-06]
+ [ 2.26287995e-06  3.68030840e-06  3.97776064e-06]
+ [ 4.68667240e-06  4.61138914e-06  4.94817518e-06]
+ [ 1.46809808e-06  2.03976451e-06 -9.83698811e-09]
+ [ 6.89172111e-07 -8.46914045e-07  7.55543489e-07]
+ [ 1.92181194e-06  1.88299098e-06 -1.01993243e-06]]
+Passed

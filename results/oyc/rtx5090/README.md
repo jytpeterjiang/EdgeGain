@@ -9,6 +9,7 @@
 | [边界引导与收益加权](boundary_gain42.md) | B 在原 MLP 上使用边界引导和三倍边缘收益 | [500 张验证](runs/boundary_gain42/val500/summary.csv) |
 | [全量训练与五折交叉预测](full2825.md) | 2,825 张训练图，全量 B 边缘 mIoU 达 25.80033% | [20 个模型](runs/full2825/val500/all_models.csv) |
 | [排除五张困难图](runs/full2825/val495/报告.md) | 全量 B 比 E0 的边缘 mIoU 高 0.63993 个百分点，全图差值区间跨零 | [495 张对照](runs/full2825/val495/all_models.csv) |
+| [ASSD 与 Boundary F1](runs/contours42/README.md) | B_full 和 Protected42 的 BF1@3 分别为 62.0637% 和 62.0796% | [500 与 495 张对照](runs/contours42/summary.csv) |
 
 500 张验证集为主要结果。495 张子集用于分析五张历史困难图的影响。两组均使用同一份模型权重。
 
