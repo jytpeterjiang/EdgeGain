@@ -216,14 +216,14 @@ We trained the full pipeline once, with seed 42. The five folds provided targets
 
 With seed 42, protected smoothing led \ours by 0.016 pp in \bfthree, with an interval spanning zero. The methods used different adapted heads. Isolating the effect of refinement would require the same starting predictions.
 
-On 80 images, boundary overlap fell despite a net gain in correct boundary pixels. We would next compare signed pixel gain with predicted changes in local class overlap at equal latency.
+Since correcting a pixel can reduce boundary overlap, we would test whether ranking edits by their predicted effect on local class overlap improves B-mIoU over signed pixel gain at equal latency.
 
 \section{Conclusion}
 With the same point budget, \ours achieved 5.1 times as many net boundary corrections as uncertainty sampling. Boundary IoU rose by 0.028 pp on average and by 0.094 pp for poles, the largest gain of any class.
 
 The adapted head alone delivered 95\% of the B-mIoU gain over PIDNet-S in 65.48 ms per image. Refinement added 0.034 pp at a cost of 92.45 ms per image.
 
-Pixels are worth revisiting when the refinement model is more likely to fix an error than to introduce one. On Cityscapes, ranking pixels by expected gain outperformed uncertainty sampling on both net corrections and boundary mIoU.
+Pixels are worth revisiting when the refinement model is more likely to fix an error than to introduce one. On Cityscapes, combining boundary guidance with expected gain prediction outperformed uncertainty sampling in both net boundary corrections and boundary mIoU.
 
 \section*{Individual Contributions}
 \noindent\textbf{Jiang Yutao} built the baseline and evaluation pipeline, tested head adaptation and drafted the report and slides.
