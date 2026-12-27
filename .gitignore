@@ -236,7 +236,8 @@ log/
 events.out.tfevents.*
 
 # Local server credentials
-AutoDL.txt
+AutoDL_4090.txt
+AutoDL_5090.txt
 
 # Datasets (any depth)
 

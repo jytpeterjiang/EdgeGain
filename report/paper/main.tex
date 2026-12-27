@@ -1,189 +1,234 @@
-\documentclass[10pt,twocolumn,letterpaper]{article}
+﻿\documentclass[10pt,twocolumn,letterpaper]{article}
 \usepackage[pagenumbers]{cvpr}
 \usepackage{microtype}
+\usepackage{balance}
 \input{preamble}
-\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
-\setlength{\intextsep}{7pt plus 2pt minus 2pt}
-\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
-\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+\definecolor{ink}{HTML}{164C67}
+\usepackage[breaklinks,colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Which Pixels Are Worth Refining? Boundary-Guided Gain Prediction for PIDNet-S},
+  pdfauthor={Jiang Yutao, Ou Yichen, Cheng Guanghui}}
 \def\confName{CVPR}
 \def\confYear{2026}
+\newcommand{\ours}{B-full\xspace}
+\newcommand{\bfthree}{BF1@3\xspace}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{11pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\hfuzz=0.3pt
 
-\title{Surgical Head Adaptation for Boundary and Thin-Structure Segmentation in PIDNet-S}
-
-\author{Peter Jiang \quad Devid \quad [Third Member Name]\\
-BNU-HKBU United International College (BNBU)\\
-{\tt\small jytpeterjiang@gmail.com \quad 2607145122@qq.com \quad [Third Member Email]}
-}
-
+\title{Which Pixels Are Worth Refining?\\Boundary-Guided Gain Prediction for PIDNet-S}
+\author{\begin{tabular}{ccc}
+Jiang Yutao & Ou Yichen & Cheng Guanghui\\
+\normalsize 2430026079 & \normalsize 2430026159 & \normalsize 2430026010
+\end{tabular}\\[3pt]
+Beijing Normal-Hong Kong Baptist University\\
+{\normalsize Deep Learning and Computer Vision \quad Final Project}}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Real-time segmenters like PIDNet-S still suffer contour misalignment and thin-structure errors even at full resolution. Our project initially explored external selective high-resolution refinement; those experiments showed that swapping discrete pixels from a second pass fragments boundary topology, while CPU post-processing dominates latency. We therefore pivot to small, surgical changes \emph{inside} PIDNet-S and ask whether boundary-specific supervision on only its final classification head can improve boundary and thin-structure metrics on a laptop GPU budget. Keeping the backbone, fusion module, batch normalization statistics, and auxiliary heads frozen, we fine-tune only \texttt{final\_layer} (150{,}419 parameters, 1.95\% of the network) with a ground-truth boundary-band cross-entropy term on native-scale crops. On official Cityscapes validation (500 images), our single-pass model keeps the exact inference architecture and latency (19.2 ms): boundary mIoU rises from 25.17\% to 25.65\% and thin-class boundary mIoU rises by +0.83 percentage points, while overall mIoU changes by -0.05 points due to wall/fence erosion. Under matched horizontal-flip ensembling (36.9 ms), it improves overall mIoU, boundary mIoU, and thin-class mIoU simultaneously. Controlled ablations isolate the contributions of boundary supervision and native-scale training and document negative results on class weighting and fusion-layer unfreezing.
+An uncertain pixel can already have the correct label. When does a second prediction help? We adapt the PIDNet-S classifier to semantic boundaries and learn which pixels to refine. Our method, \ours, uses the network's boundary scores to propose candidates and estimates the signed benefit of a residual correction from out-of-fold predictions. On 500 Cityscapes validation images, boundary mIoU rises from 25.169\% to 25.800\%. Head adaptation accounts for 0.597 percentage points and sparse refinement adds 0.034. At a budget of 2,048 points per image, our selector yields 16,737 net boundary corrections, compared with 3,266 for uncertainty sampling. Over the official model, boundary mIoU for poles, lights and signs gains 1.000 point and boundary F1 at three pixels gains 0.781. Full-image mIoU changes by $-0.032$ points, with excess wall errors concentrated in five scenes. Median latency increases from 66.55 to 157.94 ms.
 \end{abstract}
 
 \section{Introduction}
-Semantic segmentation assigns a category to every pixel and is central to urban scene understanding~\cite{long2015fcn,cordts2016cityscapes,zhou2017ade20k}. Standard mean Intersection-over-Union (mIoU) is dominated by large-area classes such as road, sky, and building and often hides errors on contours and thin street elements such as poles and traffic signs~\cite{cheng2021boundary,takikawa2019gated}. Even at 1024$\times$2048 resolution, real-time models like PIDNet-S~\cite{xu2023pidnet} produce blurred or misplaced boundaries.
+A thin post can separate a sidewalk from a traffic lane yet occupy only a few columns of an image. A small displacement can erase much of its mask. On a large building, a comparable displacement may barely change the region score. Street-scene segmentation therefore calls for both region and contour evaluation~\cite{cordts2016cityscapes,cheng2021boundary}.
 
-Our project began by asking where an external model should replace low-resolution predictions with high-resolution ones. That exploration produced three lessons that reshaped our direction: (i) maximizing per-pixel net gain does not improve boundary mIoU, because isolated pixel swaps fracture contours; (ii) local high-resolution crops lose global context, and CPU tree scoring for point selection costs hundreds of milliseconds, far above GPU inference; and (iii) PIDNet's $D$-branch boundary maps are predicted at stride 8 and are too coarse to steer fine pixel-level replacement.
+We adapt PIDNet-S~\cite{xu2023pidnet} to emphasize pixels where annotated classes meet. At inference its predicted boundary map helps us direct a small budget of edits to likely contours.
 
-This led us to a simpler, model-internal research question: \emph{can small, targeted changes to the original PIDNet-S improve contour and thin-structure metrics on an 8 GB laptop GPU without changing its inference architecture or latency?} Instead of adding a post-hoc selector, we intervene at the supervision of PIDNet-S's main classification head. Our contributions are:
-\begin{itemize}
-    \item \textbf{Boundary-band head adaptation.} We identify a supervision blind spot in PIDNet's training wrapper: its extra boundary semantic loss masks ground-truth labels by the \emph{predicted} boundary head threshold ($>0.8$), so missed boundaries receive no boundary-focused semantic gradient. We instead supervise on a ground-truth label-transition band and train only \texttt{final\_layer} (150{,}419 parameters, 1.95\%).
-    \item \textbf{Laptop-scale efficiency with unchanged inference.} Running the frozen trunk under \texttt{no\_grad} with frozen BatchNorm statistics allows 1024$\times$1024 native-scale crops (batch size 4) on an RTX 4060 Laptop GPU (8 GB) in 102.2 seconds per epoch. At inference we replace only existing weights: zero extra parameters, identical peak VRAM (232.4 MB), and identical single-pass latency (19.2 ms).
-    \item \textbf{Controlled evidence and honest limits.} We improve boundary mIoU and thin-class boundary mIoU on official validation at zero inference cost, and improve mIoU, boundary mIoU, and thin-class mIoU together under matched flip ensembling. We also report negative controls and explain a wall/fence area trade-off and dev-to-val generalization gap.
-\end{itemize}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/bfull_fixes.pdf}
+\caption{Pixel edits on Cityscapes validation. All three selectors share a residual head and a cap of 2,048 points per image. Within the annotated boundary band, \ours corrects 127,559 labels and damages 110,822. The net gain is 16,737 pixels.}
+\label{fig:fixes}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/bfull_pipeline.pdf}
+\caption{\textbf{How \ours selects a pixel.} Top, a crop of a Cityscapes validation image and the corresponding inference maps. Bright values indicate uncertainty or predicted boundaries. Yellow marks the proposed and retained locations, enlarged for visibility. Counts refer to the entire image. Bottom, five temporary point heads supply training targets for the gain regressor. Inference uses one point head fitted on all training images.}
+\label{fig:pipeline}
+\end{figure*}
+
+We ask whether a learned estimate of benefit can outperform uncertainty sampling with the same point head and budget (Fig.~\ref{fig:fixes}). We expect the selector to reduce the fraction of harmful edits at boundaries. We test this prediction against both pixel counts and contour quality.
 
 \section{Related Work}
-\textbf{Real-time segmentation and boundaries.} FCNs~\cite{long2015fcn} established dense prediction. PIDNet~\cite{xu2023pidnet} combines Proportional ($P$), Integral ($I$), and Derivative ($D$) branches inspired by PID controllers via a Light-Bag fusion module (\texttt{dfm}) and predicts semantic logits at $1/8$ resolution. Gated-SCNN~\cite{takikawa2019gated} introduces a shape stream and dual-task boundary regularizer. PointRend~\cite{kirillov2020pointrend} and SparseRefine~\cite{liu2024sparserefine} refine selected points with fine-grained features. SegFix~\cite{yuan2020segfix} replaces boundary labels with labels copied from interior pixels along learned offsets. In contrast to label copying, which can duplicate labels at wrong offsets or break thin regions, our method changes continuous semantic logits directly inside PIDNet's classifier. We evaluate contour quality using Boundary IoU~\cite{cheng2021boundary} alongside band-based boundary mIoU to reduce area bias.
+\textbf{Boundary supervision.}
+Gated-SCNN~\cite{takikawa2019gated} uses semantic features to gate a separate shape stream. PIDNet~\cite{xu2023pidnet} uses boundary information to fuse detail and context. We reuse its pretrained representation and test how much additional boundary supervision can achieve by updating the final classifier alone.
 
-\textbf{Supervision losses.} OHEM~\cite{shrivastava2016training} focuses cross-entropy on hard pixels globally, not necessarily on contours. Lov\'asz-Softmax~\cite{berman2018lovasz} directly optimizes an IoU surrogate. We augment OHEM with loss terms localized to ground-truth boundary bands: cross-entropy and a dense per-class soft-IoU (Jaccard) surrogate.
+\textbf{Sparse refinement.}
+PointRend~\cite{kirillov2020pointrend} repeatedly upsamples predictions and classifies uncertain points using coarse and fine features. SparseRefine~\cite{liu2024sparserefine} selects high-entropy pixels, extracts sparse high-resolution features and gates their fusion. Our point head reads features from one full-resolution pass and predicts a residual at selected coordinates. We can therefore compare selectors while holding the correction model fixed.
+
+\textbf{Learning when to refine.}
+Jitkrittum et al.~\cite{jitkrittum2023deferral} show why the confidence of an initial classifier can be insufficient for deciding when to defer to a second model. We apply this idea at pixel level. The training target records whether a specific refinement fixes an error, creates one, or leaves correctness unchanged. We give edits near semantic boundaries greater weight.
 
 \section{Method}
-\subsection{Head Structure and the Predicted-Mask Blind Spot}
-PIDNet-S with \texttt{augment=True} outputs stride-8 tensors $[z_{\text{aux}}, z_{\text{main}}, z_{\text{bd}}]$. The main logits $z_{\text{main}} \in \mathbb{R}^{19 \times H/8 \times W/8}$ come from \texttt{final\_layer} applied to the fused feature $f = \texttt{dfm}(x_p, x_i, x_d)$, whereas $z_{\text{bd}}$ comes from \texttt{seghead\_d} applied to an earlier branch tensor $t_d$. Importantly, \texttt{seghead\_d} is a \emph{leaf} head: its loss gradient never reaches \texttt{final\_layer} or $f$. Training only \texttt{final\_layer} therefore isolates semantic classifier adaptation from auxiliary-head dynamics.
+\label{sec:method}
+Our final model, \ours, ranks candidate pixels by the benefit expected from a residual multilayer perceptron (MLP). Figure~\ref{fig:pipeline} shows how we train the selector from the MLP's predictions.
 
-In PIDNet's official wrapper (\texttt{FullModel.forward}), the extra boundary semantic term \texttt{loss\_sb} supervises only pixels where the \emph{predicted} boundary head exceeds a threshold:
-\begin{equation}
-\hat{m}_{\text{sb}} = \mathbf{1}[\mathrm{sigmoid}(z_{\text{bd}}) > 0.8].
-\end{equation}
-Pixels of missed contours fall below 0.8, are masked out to ignore, and receive no \texttt{loss\_sb} gradient. The supervision signal thus depends on boundaries the model already detects.
+\subsection{Adapting the semantic head}
+The original PIDNet training code applies an additional semantic loss where the predicted boundary probability exceeds 0.8. A missed contour still receives ordinary semantic supervision, but the additional term skips it. We instead form a training band $\mathcal B_4(y)$ of valid pixels whose $9{\times}9$ neighborhood contains at least two valid ground-truth classes. We exclude the void label from this test.
 
-\subsection{Ground-Truth Boundary-Band Loss}
-Let $y$ be ground-truth labels (train IDs $0$--$18$, ignore 255). Define its label-transition band of radius $r$ as
+Starting from the official weights, we update only the 150,419 parameters in \texttt{final\_layer}. For upsampled logits $z$ and labels $y$, our adapted head (E1) minimizes
 \begin{equation}
-\mathcal{B}_r(y) = \left\{ i : y_i \neq 255,\ \min_{j \in \mathcal{N}_r(i)} y_j \neq \max_{j \in \mathcal{N}_r(i)} y_j \right\},
+\mathcal L = \mathcal L_{\mathrm{OHEM}} +
+  \frac{2}{\max(1,|\mathcal B_4(y)|)}\sum_{i\in\mathcal B_4(y)}
+  \mathrm{CE}(z_i,y_i).
+\label{eq:band}
 \end{equation}
-where $\mathcal{N}_r(i)$ is the $(2r+1)\times(2r+1)$ window around $i$ (replicate border padding), computed via max/min pooling on $y$ and intersected with valid labels. For upsampled main logits $\bar{z} = \mathrm{Up}(z_{\text{main}})$, our loss is
-\begin{equation}
-\begin{aligned}
-\mathcal{L} &= \mathcal{L}_{\text{OHEM}}(\bar{z}, y) + \lambda_{\text{band}} \mathcal{L}_{\text{band-CE}} + \lambda_{\text{sIoU}} \mathcal{L}_{\text{sIoU,band}},\\
-\mathcal{L}_{\text{band-CE}} &= \frac{1}{\max(|\mathcal{B}_r(y)|,1)} \sum_{i \in \mathcal{B}_r(y)} \ell_{\text{CE}}(\bar{z}_i, y_i).
-\end{aligned}
-\end{equation}
-The default \textbf{Band-CE} model sets $r=4$ (9$\times$9 band), $\lambda_{\text{band}}=2$, and $\lambda_{\text{sIoU}}=0$. The Soft-IoU variant adds a direct per-class Jaccard surrogate inside the band:
-\begin{equation}
-\mathcal{L}_{\text{sIoU,band}} = 1 - \frac{1}{|\mathcal{C}_b|} \sum_{c \in \mathcal{C}_b} \frac{I_c + \epsilon}{U_c + \epsilon},
-\end{equation}
-with $I_c = \sum_{i \in \mathcal{B}_r(y)} p_{i,c} g_{i,c}$, $U_c = \sum_{i \in \mathcal{B}_r(y)} (p_{i,c} + g_{i,c}) - I_c$, $g_{i,c} = \mathbf{1}[y_i=c]$, $p_{i,c} = \mathrm{softmax}(\bar{z}_i)_c$, $\mathcal{C}_b$ the band-present classes, and $\epsilon = 10^{-6}$. We test $\lambda_{\text{band}}=1, \lambda_{\text{sIoU}}=2$.
+The first term uses class-weighted online hard example mining~\cite{shrivastava2016training}. The second averages cross-entropy over the band. We freeze all batch normalization statistics. E1 then stays fixed throughout point training and selection.
 
-\begin{figure*}[!t]
+\subsection{Proposing and correcting points}
+Let $p_{i,1}$ and $p_{i,2}$ be the largest two softmax probabilities at pixel $i$. The D branch predicts boundary probability $b_i$ after upsampling its logits and applying a sigmoid. We rank candidates by
+\begin{equation}
+u_i=1-(p_{i,1}-p_{i,2}),\qquad s_i=u_i(1+b_i).
+\label{eq:score}
+\end{equation}
+We keep the 8,192 highest scores. The multiplier can double a score, so uncertain locations away from predicted boundaries remain eligible.
+
+Each point receives 32 bilinearly sampled stride-four features, 19 upsampled semantic logits and two normalized coordinates. A 53--128--128--19 MLP with ReLU hidden activations predicts a residual $r_i$. Its final layer starts at zero. The MLP adds 25,875 parameters. The proposed logits are $z'_i=z_i+0.5r_i$. We train by cross-entropy on the corrected logits at the 512 most uncertain pixels in each $1024{\times}512$ crop. This uses $u_i$ alone, allowing the same MLP to serve every selector.
+
+\begin{table*}[t]
 \centering
-\includegraphics[width=0.96\textwidth]{figs/fig_edge_method.pdf}
-\caption{Supervision comparison. (a) Official training supervises extra boundary semantics only where the predicted boundary head exceeds 0.8, leaving missed contours unsupervised. (b) Our surgical adaptation freezes the trunk and fusion module, trains only \texttt{final\_layer} (150,419 parameters, 1.95\%), and supervises on a ground-truth label-transition band.}
-\label{fig:method}
-\end{figure*}
-
-\textbf{Training recipe.} Starting from official \texttt{PIDNet\_S\_Cityscapes\_val.pt}, we freeze all weights except \texttt{final\_layer} (conv1, conv2, and their BN affine parameters; 150{,}419 of 7{,}720{,}935 total). All BatchNorm layers stay in \texttt{eval()} mode so running statistics do not drift on batch size 4, and the frozen trunk runs under \texttt{torch.no\_grad()}. Optimization uses SGD (Nesterov momentum 0.9, weight decay $5\times10^{-4}$) with polynomial LR decay ($\mathrm{power}=0.9$). Our primary model trains for 4 epochs at base LR $10^{-3}$ on \textbf{native-scale} 1024$\times$1024 crops ($s=1.0$, no multi-scale resize) with random horizontal flip, taking 416.5 seconds total (102.2 s/epoch, ~2.8 GB peak training tensor memory). Hypothesis for native scale: because the trunk is frozen, downscaling training images to 0.5$\times$ blurs thin objects and teaches \texttt{final\_layer} feature statistics that do not match native-resolution testing.
-
-\subsection{Inference and Metrics}
-We run the official architecture in \texttt{eval()} mode and take output index 1 ($z_{\text{main}}$), upsampled with \texttt{align\_corners=True} to match official evaluation. Upsampling convention is critical: on identical official weights over all 500 validation images, changing only \texttt{align\_corners} to \texttt{False} shifts mIoU from 78.76\% to 77.64\% and B-mIoU from 25.17\% to 21.00\%. Flip inference averages stride-8 main logits from $x$ and flipped $x$ before upsampling.
-
-We report full \textbf{mIoU}; \textbf{B-mIoU} (boundary mIoU using 7$\times$7 ($w=3$) label-transition bands around predicted and ground-truth maps, excluding pixels near ignore labels and averaging per-class IoU over classes with non-zero union, matching our team script); \textbf{TB-mIoU} (B-mIoU restricted to pole, traffic light, traffic sign); \textbf{BIoU$_2$} (Boundary IoU~\cite{cheng2021boundary} at $d=2$ px); \textbf{Thin mIoU} (full-image mean IoU over pole, traffic light, traffic sign); and \textbf{Trimap Acc} (accuracy in a 9$\times$9 ground-truth band). Latency is median GPU time (CUDA synchronized) of forward + upsample + \texttt{argmax} over 40 interleaved runs after 8 warmups on an RTX 4060 Laptop GPU.
-
-\section{Experiments}
-\subsection{Data Splits and Selection Protocol}
-We use Cityscapes 19-class fine labels~\cite{cordts2016cityscapes}; official weights reproduce 78.76\% mIoU and 96.19\% pixel accuracy on the 500 validation images. Grouping by city and sequence prevents adjacent frames from crossing splits: \textbf{2{,}825 train images} form \texttt{edge\_train} for fine-tuning, and \textbf{150 images from 55 disjoint train sequences} form \texttt{edge\_dev} for model and hyperparameter selection (no shared sequence between them). Checkpoints, loss weights, training scales, and inference recipes were selected on \texttt{edge\_dev} with odd/even half-set consistency checks. Official \texttt{val} (500 images) was then run once under a frozen pre-registered plan covering baseline and selected model recipes. On the pre-registered 100-image \texttt{val100} subset (every 5th sorted validation image), our primary single-pass model achieves mIoU 79.50\% $\to$ 79.60\% and B-mIoU 25.25\% $\to$ 25.71\%.
-
-\subsection{Main Results on Official Validation}
-\begin{table*}[!t]
-\centering
-\small
-\setlength{\tabcolsep}{3.2pt}
-\caption{Official Cityscapes \texttt{val} results (500 images), grouped by backbone forward passes; bold is best within each pass group. TB-mIoU and Thin mIoU cover pole, traffic light, and traffic sign; B-mIoU uses 7$\times$7 bands. Fine-tuned models change only \texttt{final\_layer} weights, so latency and peak VRAM (232.4 MB) match the official model at the same recipe. Primary model: Band-CE (native).}
+\caption{\textbf{Cityscapes validation, 500 images.} IoUs are percentages. Thin B averages boundary IoU over pole, traffic light and traffic sign. Hit rate is the percentage of selected pixels in the valid ground-truth band. The final three rows share E1 and the same full-data MLP. Timings include selection and transfers on an RTX 5090. Bold denotes the highest IoU in each column.}
 \label{tab:main}
-\begin{tabular}{lccccccccc}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
 \toprule
-Method & Trainable & Passes & Lat.\ (ms) & mIoU & B-mIoU & TB-mIoU & BIoU$_2$ & Thin mIoU & Trimap \\
+Model & Selection rule & mIoU & B-mIoU & Thin B & Points/image & Hit rate & Median ms\\
 \midrule
-Official PIDNet-S (bilinear) & 0 (frozen) & 1 & 19.2 & 78.76 & 25.17 & 31.49 & 23.39 & 71.98 & 80.22 \\
-Official + bicubic logits & 0 (frozen) & 1 & 20.4 & \textbf{78.76} & 25.56 & 31.81 & 23.49 & 72.07 & 80.42 \\
-Std head FT (multi-scale, bil.) & 150k (1.95\%) & 1 & 19.2 & 78.63 & 25.19 & 31.75 & 23.36 & 72.27 & 80.36 \\
-Band-CE FT (multi-scale, bil.) & 150k (1.95\%) & 1 & 19.2 & 78.70 & 25.34 & 31.82 & 23.38 & 72.05 & 80.52 \\
-\textbf{Ours: Band-CE (native, bil.)} & 150k (1.95\%) & 1 & 19.2 & 78.71 & 25.65 & \textbf{32.31} & 23.61 & \textbf{72.37} & 80.63 \\
-Ours: Band-CE+sIoU (native, bil.) & 150k (1.95\%) & 1 & 19.2 & 78.62 & \textbf{25.71} & 32.28 & \textbf{23.62} & 72.27 & \textbf{80.64} \\
+Official (E0) & None & \textbf{78.758} & 25.169 & 31.485 & 0 & --- & 66.55\\
+Adapted head (E1) & None & 78.711 & 25.766 & 32.450 & 0 & --- & 65.48\\
 \midrule
-Official + flip (bilinear) & 0 (frozen) & 2 & 36.9 & 79.38 & 25.87 & 32.55 & 24.00 & 72.87 & 80.64 \\
-Official + flip (bicubic) & 0 (frozen) & 2 & 38.1 & \textbf{79.46} & 26.40 & 33.03 & 24.21 & 73.16 & 80.90 \\
-Band-CE FT (multi-scale, flip) & 150k (1.95\%) & 2 & 36.9 & 79.38 & 26.17 & 33.07 & 24.13 & 73.19 & 80.99 \\
-\textbf{Ours: Band-CE (native, flip bil.)} & 150k (1.95\%) & 2 & 36.9 & 79.41 & 26.39 & 33.44 & 24.31 & 73.40 & 81.06 \\
-Ours: Band-CE+sIoU (native, flip bil.) & 150k (1.95\%) & 2 & 36.9 & 79.37 & 26.48 & \textbf{33.46} & \textbf{24.33} & \textbf{73.40} & 81.09 \\
-Ours: Band-CE (native, flip bic.) & 150k (1.95\%) & 2 & 38.1 & 79.33 & \textbf{26.67} & 33.04 & 24.31 & 73.04 & \textbf{81.16} \\
+Uncertainty & Top $u_i$ & 78.712 & 25.772 & 32.465 & 2,048.0 & 21.23 & 68.81\\
+Gain only & $u_i$, unweighted gain & 78.716 & 25.777 & 32.475 & 2,047.3 & 10.45 & 156.48\\
+\textbf{\ours (ours)} & $s_i$, weighted gain & 78.726 & \textbf{25.800} & \textbf{32.485} & 2,044.8 & 58.27 & 157.94\\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table*}
 
-Table~\ref{tab:main} shows that our single-pass \textbf{Band-CE (native, bilinear)} head improves contour and thin-structure metrics at \emph{identical} latency and VRAM to official \texttt{bilinear}: B-mIoU rises from 25.17\% to 25.65\% (+0.48 pp), TB-mIoU by +0.83 pp, BIoU$_2$ by +0.23 pp, and Thin mIoU by +0.39 pp. Even compared with official \texttt{bicubic} upsampling (20.4 ms), our model at 19.2 ms achieves higher B-mIoU (25.65\% vs.\ 25.56\%).
+\subsection{Learning the value of an edit}
+Let $c_i$ and $c'_i$ be the classes before and after a proposed edit. We assign each valid candidate the signed target
+\begin{equation}
+t_i=w_i\bigl(\mathbf{1}[c'_i=y_i]-\mathbf{1}[c_i=y_i]\bigr),
+\label{eq:gain}
+\end{equation}
+where $w_i=3$ in the valid $7{\times}7$ ground-truth boundary band and $1$ elsewhere. Changing one incorrect class to another scores zero. The multiplier increases the cost of damaging a boundary as well as the reward for repairing it.
 
-The single-pass cost is a small mIoU change (78.76\% to 78.71\%, -0.05 pp): 13 of the 19 per-class IoUs improve (pole +0.54, traffic sign +0.51, train +0.38, bicycle +0.35 pp), while \emph{wall} (-1.85) and \emph{fence} (-1.12 pp) drop. Under matched flip \texttt{bilinear} (36.9 ms for both), Band-CE (native) eliminates this mIoU dip and improves every aggregate metric: mIoU 79.38\% $\to$ 79.41\% (+0.03 pp), B-mIoU 25.87\% $\to$ 26.39\% (+0.52 pp), TB-mIoU +0.88 pp, Thin mIoU +0.53 pp, and Trimap Acc +0.43 pp, with B-mIoU gains on both odd (+0.44) and even (+0.65) halves. The CE+sIoU variant reaches slightly higher single-pass B-mIoU (25.71\%) and matched-flip B-mIoU (26.48\%) but slightly lower Thin mIoU under bicubic/flip combinations.
+\textbf{Out-of-fold targets.}
+We group 2,825 training images by their 1,830 city--sequence pairs. In each of five folds a temporary MLP trains on 2,260 images and scores edits on the remaining 565. Each image thus contributes targets once, from an MLP trained on other sequences. E1 has seen all 2,825 images. This separation applies only to the MLP.
 
-\subsection{Ablations and Negative Results}
-\begin{table}[!t]
+\textbf{Gain regression and inference.}
+We fit a histogram gradient boosting regressor~\cite{pedregosa2011scikit} on 19,859,715 valid candidates. Its nine inputs are $u_i$, $b_i$, distance to the predicted boundary, disagreement with 24 neighbors, entropy, the top two probabilities and their two class IDs. At test time we retain at most 2,048 points with the highest strictly positive gains and apply the full-data MLP there. All other logits retain their E1 values. We train this final MLP on all 2,825 images after fitting the regressor. Its corrections may differ from those of the fold models used to generate targets.
+
+
+
+\section{Experiments}
+\subsection{Protocol}
+\textbf{Data.}
+We use the 19 evaluation classes of Cityscapes~\cite{cordts2016cityscapes}. We reserve 150 training images from 55 sequences for development and fit on the other 2,825. All primary results cover the 500 official validation images at $2048{\times}1024$. We used validation images during exploration. The campus set in Sec.~\ref{sec:campus} is separate.
+
+\textbf{Optimization.}
+We normalize RGB channels by ImageNet statistics and bilinearly upsample logits with aligned corners. E1 uses random native-scale $1024{\times}1024$ crops, horizontal flips, batch size four and four epochs of Nesterov SGD. The learning rate starts at $10^{-3}$ and decays polynomially with power 0.9. All point heads use four epochs of AdamW~\cite{loshchilov2019adamw} at $3{\times}10^{-4}$ with batches of two. The gain model fits squared error with 60 trees, up to 15 leaves per tree and learning rate 0.08. The final run uses seed 42.
+
+\textbf{Metrics.}
+We pool intersections and unions across images before averaging IoU over classes. Our boundary mIoU (B-mIoU) compares class-specific pixels in separately computed prediction and label transition bands. For each map, a $7{\times}7$ window must contain a class change. We discard windows touching void labels in the ground truth. We also report the mean over three thin street classes (Thin B).
+
+Following the contour evaluation used in Gated-SCNN~\cite{takikawa2019gated}, we report boundary F1 with a fixed three-pixel tolerance (\bfthree). A contour pixel touches a different valid class in its four-neighborhood. Precision is the fraction of predicted contour pixels within three pixels of a same-class true contour. Recall reverses this match. We pool matches per class, allow many-to-one matches and average class F1 scores. For uncertainty intervals we resample images in pairs across models 2,000 times and recompute pooled scores. Intervals reflect image sampling under fixed weights.
+
+\subsection{How much does each stage contribute?}
+\textbf{Head adaptation.}
+Table~\ref{tab:main} shows a 0.631 percentage point (pp) gain in B-mIoU over E0, with a paired 95\% interval of $[0.470,0.802]$. Thin B rises by 1.000 pp $[0.879,1.119]$, with the largest increase on poles ($+1.242$ pp). E1 already supplies 0.597 pp of the overall boundary gain. To separate supervision from ordinary fine-tuning, we also trained a head on the same features and crops with the second term of Eq.~\eqref{eq:band} disabled. It reached 25.309\% B-mIoU. Adding the band term raised this by 0.457 pp.
+
+\textbf{Point selection.}
+The uncertainty baseline spends all 2,048 edits on the smallest class margins. Gain only ranks 8,192 uncertain pixels by predicted unweighted benefit. It directs just 10.45\% of selected points to true boundaries. Combining boundary proposals and weighted targets raises that share to 58.27\%. With the same MLP, \ours gains 0.028 pp over uncertainty and 0.023 pp over gain only, with respective 95\% intervals of $[0.020,0.036]$ and $[0.015,0.031]$. The latter comparison changes two design choices together.
+
+\textbf{Isolating the target.}
+An earlier controlled run kept the boundary proposals fixed and used a point head trained on 100 images. Two regressors used 500 other images from disjoint sequences. Tripling the boundary target reduced harmful boundary edits by 49,455 while giving up 42,255 corrections. B-mIoU improved by 0.011 pp $[0.006,0.016]$. Moving to full-data training then added 0.026 pp, with training size, label generation and selected point count all changing together.
+
+\textbf{Runtime.}
+We rotated model order after three warm-ups and synchronized the GPU. Median time includes preprocessing, inference, CPU selection and output transfer, excluding disk access and metric calculation. \ours takes $2.37{\times}$ the official time. The uncertainty-only row takes 68.81 ms, placing most of the extra cost in the feature extraction and gain-ranking path.
+
+
+\begin{figure*}[t]
 \centering
-\footnotesize
-\setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{0.98}
-\caption{Unified ablation on \texttt{edge\_dev} (150 images), all single-pass \texttt{bilinear}. Official baseline: B-mIoU 29.78, mIoU 86.74, Thin mIoU 77.06.}
-\label{tab:abl}
-\begin{tabular}{lccc}
+\includegraphics[width=\linewidth]{figs/bfull_city.pdf}
+\caption{\textbf{Where edits help and where they stop.} We selected two high-net-correction Cityscapes images (Frankfurt and M\"unster) and a difficult wall in Lindau. The last column marks enlarged edits relative to E1 against the true contour in gray. In the first two crops \ours corrects 101 and 68 pixels while damaging 22 and 6. In the last crop, much of the wall is still labeled vegetation or building. Dark regions of the annotation denote void.}
+\label{fig:city}
+\end{figure*}
+
+\subsection{Do corrected pixels improve contours?}
+\textbf{Counting competing effects.}
+Over 500 images, \ours fixes 185,274 valid pixels and changes 147,496 correct predictions to incorrect ones relative to E1. In the true band, the fraction of beneficial edits among those that flip correctness rises from 51.68\% with uncertainty to 53.51\% with \ours. Their net contribution is 16,737 pixels (Fig.~\ref{fig:fixes}). This raises B-mIoU over E1 by 0.034 pp $[0.025,0.044]$. Only 345,404 of E1's 15.61 million boundary errors are selected, limiting the fraction that can be repaired to 2.21\%.
+
+\textbf{Image-level disagreement.}
+On 352 images, \ours corrects more boundary pixels than it damages. In 80 of those images, per-image B-mIoU nevertheless falls. For example, Frankfurt frame \texttt{000000\_000294} gains 57 correct boundary pixels on balance but loses 2.11 pp of B-mIoU. A change in one pixel can move the predicted transition band around it. Also, each class receives equal weight in the metric, while the signed target counts individual pixels. These differences explain why the two rankings can diverge.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Contour matching on 500 images.} Precision, recall and F1 are percentages at 3 px. \ours recovers more true contours than E0. Its additional gain over E1 comes from higher precision.}
+\label{tab:f1}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
 \toprule
-Setting (single-pass \texttt{bilinear}) & B-mIoU & mIoU & Thin mIoU \\
+Model & Precision & Recall & \bfthree\\
 \midrule
-Official bilinear (baseline) & 29.78 & 86.74 & 77.06 \\
-Official + bicubic (no FT) & 30.52 & 86.80 & 77.31 \\
-\midrule
-Std FT (multi-scale) & 30.66 & 86.95 & 77.19 \\
-Band-CE (multi-s., $\lambda_b$=2) & 31.13 & 86.99 & 77.17 \\
-Band-CE (native, $\lambda_b$=2) & \textbf{31.27} & \textbf{87.08} & \textbf{77.35} \\
-Band-CE+sIoU (native) & 31.35 & 87.08 & 77.39 \\
-\midrule
-Band weight $\lambda_b=5$ & 30.89 & 86.91 & 76.94 \\
-Thin weight $\times 2$ & 30.69 & 86.80 & 76.60 \\
-DFM unfreeze (epoch 1) & 27.20 & 84.90 & 76.91 \\
-DFM unfreeze (epoch 4) & 30.89 & 86.82 & 77.05 \\
-Unfreeze layer5\_ (native) & 31.20 & 87.09 & 77.34 \\
-Scale $s\in[0.75,1.5]$ (ep.4) & 30.76 & 86.87 & 77.07 \\
+Official & \textbf{63.155} & 59.678 & 61.282\\
+Adapted head & 62.669 & \textbf{61.521} & 62.028\\
+\ours & 62.801 & 61.466 & \textbf{62.064}\\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
-\begin{figure*}[!t]
+\textbf{Contour geometry.}
+Table~\ref{tab:f1} reveals different effects at the two stages. Relative to E0, \ours raises recall by 1.789 pp, with a precision change of $-0.354$ pp. Relative to E1, refinement recovers 0.132 pp of precision and gives up 0.055 pp of recall. The total \bfthree gain is 0.781 pp $[0.458,1.137]$. Gains persist at one, two and five pixels ($+0.806$, $+0.928$ and $+0.504$ pp).
+
+We also measure average symmetric surface distance (ASSD)~\cite{bilic2023lits}. We pool bidirectional nearest-contour distances per class, divide by the total point count in both directions and average across classes. For E0, \ours and the seed-42 smoothing variant (Sec.~\ref{sec:alt}), 5,813 image--class pairs have nonempty contours in all three predictions and the labels. ASSD falls from 26.17 to 25.95 px, with a difference interval of $[-0.95,0.54]$ px. The interval includes zero.
+
+\section{Discussion}
+\subsection{Why wall interiors still fail}
+Figure~\ref{fig:city} shows a limitation of the sparse update. Where E1 labels much of a wall as vegetation, editing a narrow strip can leave the interior largely unchanged. Wall and fence IoUs drop by 1.25 and 0.92 pp against E0 even as their \bfthree scores rise by 0.91 and 1.33 pp. For example, in the Lindau image, 188,909 true wall pixels receive a vegetation label under \ours, compared with 144,780 under E0. Across the validation set, full-image mIoU changes by $-0.032$ pp $[-0.290,0.260]$.
+
+
+\begin{figure*}[t]
 \centering
-\includegraphics[width=0.96\textwidth]{figs/fig_edge_ablation.pdf}
-\caption{Dev ablations on single-pass \texttt{bilinear} inference. (a)--(b) Progressive chain along loss supervision and training scale. (c) Training scale range at fixed band-CE loss ($\lambda_{\text{band}}=2, r=4$, epoch 4): native scale $s=1.0$ balances boundary and thin-class gains best.}
-\label{fig:ablation}
+\includegraphics[width=\linewidth]{figs/bfull_campus.pdf}
+\caption{\textbf{Transfer to an unlabeled campus collection.} Crops from a sports field and a library illustrate different departures from street scenes. Both models outline players in red but assign much of the field to road (purple). The library sign receives fragmented traffic-sign labels (yellow). In the last column, yellow marks enlarged differences between E1 and \ours regardless of correctness. Photographs from the BNBU campus gallery~\cite{bnbuPhotos}.}
+\label{fig:campus}
 \end{figure*}
 
-Table~\ref{tab:abl} and Fig.~\ref{fig:ablation} examine each component on \texttt{edge\_dev}. Standard head fine-tuning on multi-scale crops already lifts dev B-mIoU from 29.78 to 30.66 (and val B-mIoU to 25.19 in Table~\ref{tab:main}), confirming that adapting to train-split features helps slightly. Adding band-CE supervision further raises dev B-mIoU to 31.13 (multi-scale) and 31.27 (native scale), and CE+sIoU reaches 31.35 on dev. However, dev margins overstate test-city gains: \texttt{edge\_dev} has baseline mIoU 86.74\% vs.\ 78.76\% on \texttt{val}, so val single-pass B-mIoU rises by +0.48 pp rather than +1.49 pp. Testing logit blending $(1-\alpha)z_{\text{off}} + \alpha z_{\text{ft}}$ on \texttt{edge\_dev} showed B-mIoU increasing monotonically with $\alpha$ under the mIoU constraint, selecting $\alpha=1$ (pure adapted head), so we keep the head unblended.
+We count errors after eroding the wall mask with a $9{\times}9$ square. On five images selected for large wall regressions in an earlier run, \ours mislabels 123,125 more interior pixels than E0. E1 already accounts for 123,060 of them. The other 495 images have 13,823 fewer errors under \ours. On these 495 images, the overall mIoU difference becomes $+0.061$ pp $[-0.183,0.319]$, while the boundary gain remains $+0.640$ pp. We use this subset to diagnose sensitivity and keep all 500 images in the primary comparison.
 
-\textbf{Scale range and loss dose.} In Fig.~\ref{fig:ablation}(c), narrowing training scale augmentation from $[0.5,2.0]$ to $[0.75,1.5]$ and $s=1.0$ moves dev B-mIoU from 31.04\% to 30.76\% and 31.27\% and Thin mIoU gain from +0.05 to +0.29 pp, supporting the native-scale hypothesis. Larger band weight is not better: $\lambda_{\text{band}}=5$ gives lower B-mIoU (+1.11 vs.\ +1.49 at $\lambda_{\text{band}}=2$), and thin-class CE multipliers ($\times 2$) reduce Thin mIoU and TB-mIoU because predicted thin classes expand into neighbors. Unfreezing \texttt{dfm} destabilizes fused features (epoch 1 mIoU drops to 84.90\% and B-mIoU to 27.20\%, recovering only to +1.10 B-mIoU by epoch 4), and unfreezing \texttt{layer5\_} yields no improvement over \texttt{final\_layer} alone. Post-hoc filtering with the frozen $D$-branch boundary map also fails on dev: best $B$-guided joint bilateral smoothing reaches B-mIoU 31.21\% and unsharp masking 31.40\%, neither beating plain flip+bicubic without filtering (31.39\%), and thin-class logit bias shifts B-mIoU by less than 0.03 pp.
+\subsection{Alternative refinement strategies}
+\label{sec:alt}
+\textbf{Context at selected points.}
+In a separate experiment using 500 training images, a Transformer attending to selected points within local windows reached 25.775\% B-mIoU, compared with 25.769\% for the MLP. Local cross-attention to eight neighbors gained just 0.0012 pp over averaging their features. We kept the independent MLP for the full-data study so that the scoring rule could be varied with a common correction model.
 
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.94\textwidth]{figs/fig_edge_qualitative.pdf}
-\caption{Qualitative comparison on official validation images (single-pass bilinear). Top three rows show high-net-gain examples from Frankfurt, M\"unster, and Lindau (fix/harm counts below city labels): pole contours and local boundaries are restored (green) with few damaged pixels (red). Bottom row is an intentionally selected limitation case in Lindau, showing wall interior erosion (red ring inside the wall).}
-\label{fig:qual}
-\end{figure*}
+\textbf{Protecting interiors.}
+We retrained alternative heads with seeds 42 and 43. Reducing the boundary weight from two to one cost 0.115 pp in B-mIoU. Unfreezing the pyramid pooling module (PAPPM) cost 0.454 pp under the four-epoch schedule. We also tested a $15{\times}15$ probability average that preserves pixels near predicted boundaries. It raised B-mIoU by 0.025 pp over its own adapted heads but reduced wall-interior error by only 0.009 pp. Among new wall errors made by those heads on pixels E0 classified correctly, 95.53\% lacked a majority of wall predictions in the same window. This leaves little neighborhood support for smoothing. We pooled errors across the two seeds.
 
-\section{Discussion and Limitations}
-\textbf{Mechanism.} Ground-truth band supervision supplies contour-aligned gradients on every true transition, including missed boundaries ignored by \texttt{loss\_sb}, while a frozen trunk preserves pretrained spatial representations. Horizontal flip averages bidirectional context and stabilizes wide planar regions, removing the single-pass mIoU dip.
+\subsection{Transfer to campus photographs}
+\label{sec:campus}
+We evaluated all 17 photographs selected from seven BNBU gallery pages~\cite{bnbuPhotos}. We resized each image while preserving its aspect ratio and center-cropped to $2048{\times}1024$. We applied E0, E1 and \ours with the Cityscapes weights and no retuning. As the photos lack pixel annotations, we examined label changes and visual failure modes.
 
-\textbf{Limitations and failure modes.} First, single-pass adaptation trades boundary sharpness against wall/fence area: \emph{wall} and \emph{fence} IoUs fall by 1.85 and 1.12 points, causing the small single-pass mIoU change (Fig.~\ref{fig:qual}, bottom row). Boundary pixels of low-texture walls are adjacent to vegetation or background, so upweighting them slightly enlarges neighboring classes along wall edges; an interior-preserving term on large planar classes is a natural remedy, but we did not re-tune on \texttt{val}. Second, generalization from training-city sequences to Frankfurt/Lindau/M\"unster reduces gain magnitudes, and \texttt{edge\_dev} gains vary across halves (+2.03 odd vs.\ +0.93 even B-mIoU pp for CE+sIoU), indicating scene-dependent variance. Third, PIDNet-S predicts at stride 8, so a 2-pixel pole spans 0.25 feature cells; head-only adaptation cannot restore sub-cell detail, which would require a small stride-4 refinement branch. Finally, all quantitative results are on Cityscapes; self-collected campus photographs were not completed and remain a team extension.
+Across 17 images, the selector retained 34,724 points and changed 13,187 labels relative to E1, a median of 807 per image. Figure~\ref{fig:campus} illustrates the scale of the intervention. Player contours attract edits, yet the field still inherits the street model's road label. In the sports example, road covers 31.2\% of the full crop. The Cityscapes vocabulary also offers no dedicated category for indoor wayfinding signs. Sparse updates cannot supply missing semantic classes.
+
+\subsection{Limits of the evidence}
+Among the full-data selectors, \ours achieves the best boundary mIoU. Its advantage over a simpler postprocessing approach depends on the metric. Protected smoothing at seed 42 exceeds \ours by 0.016 pp in \bfthree, with a paired interval spanning zero. The heads come from different training runs, so this comparison cannot isolate the two refinements. The five folds provide targets for a single regressor. The bootstrap intervals describe image sampling only. The full pipeline has one training seed, and repeated validation comparisons may favor the selected configuration.
 
 \section{Conclusion}
-We pivoted from external pixel replacement to surgical adaptation of PIDNet-S's classification head. Training only \texttt{final\_layer} (1.95\% of parameters) on a ground-truth boundary-band loss at native scale costs ~102.2 seconds per epoch on an 8 GB laptop GPU and zero inference overhead. Our model improves boundary and thin-structure metrics on Cityscapes validation at matched latency and improves overall mIoU alongside them under flip ensembling, while honestly exposing a wall/fence area trade-off and limits of stride-8 features.
+On Cityscapes, adapting the classifier accounted for most of the boundary gain. Gain ranking recovered some of the precision lost in adaptation. The extra 0.034 pp of boundary mIoU cost 92.45 ms per image relative to E1. For a latency-sensitive system, E1 offers most of the contour benefit in a single pass. We would next test a selector trained to predict local changes in class-specific overlap and compare it with the signed target at equal latency. A separate region-level check for large, consistently mislabeled interiors could address errors outside the point budget.
 
 \section*{Individual Contributions}
-% Draft roles: team must verify and edit to reflect actual contributions before submission.
-\textbf{Peter Jiang}: pipeline engineering, fine-tuning and evaluation scripts, experiments, and draft writing.\\
-\textbf{Devid}: [contribution to be confirmed by team].\\
-\textbf{[Third Member Name]}: [contribution to be confirmed by team].
+\noindent\textbf{Jiang Yutao} built the baseline and evaluation pipeline, tested head adaptation and drafted the report and slides.
+
+\noindent\textbf{Ou Yichen} evaluated local models, residual point heads and attention, then ran the two-seed controls and analyzed wall errors and smoothing.
+
+\noindent\textbf{Cheng Guanghui} developed boundary-guided gain prediction, trained \ours with five-fold targets and evaluated difficult scenes, boundary F1 and ASSD.
 
 \clearpage
+\balance
 {\small
 \bibliographystyle{ieeenat_fullname}
 \bibliography{main}
 }
-
 \end{document}
