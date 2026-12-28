@@ -7,9 +7,9 @@
 
 ### Repository access
 
-The [EdgeGain repository](https://github.com/jytpeterjiang/DLCV_Project) will become public at **00:00 on December 29, 2026 (Beijing time, UTC+8)**.
+The [EdgeGain repository](https://github.com/jytpeterjiang/EdgeGain) will become public at **00:00 on December 29, 2026 (Beijing time, UTC+8)**.
 
-The [`main`](https://github.com/jytpeterjiang/DLCV_Project/tree/main) and [`submission`](https://github.com/jytpeterjiang/DLCV_Project/tree/submission) branches contain identical copies of the current submission. For the full experiment history, see the [`oyc`](https://github.com/jytpeterjiang/DLCV_Project/tree/oyc) branch.
+The [`main`](https://github.com/jytpeterjiang/EdgeGain/tree/main) and [`submission`](https://github.com/jytpeterjiang/EdgeGain/tree/submission) branches contain identical copies of the current submission. For the full experiment history, see the [`oyc`](https://github.com/jytpeterjiang/EdgeGain/tree/oyc) branch.
 
 EdgeGain estimates when a second classification will fix a segmentation error. We first adapt the final PIDNet-S classifier with extra supervision on annotated boundaries. For each image, we rank pixels by uncertainty multiplied by one plus the predicted boundary probability. A regression tree ensemble scores the best 8,192 candidates. A shared residual MLP updates up to 2,048 pixels with positive predicted gain.
 
