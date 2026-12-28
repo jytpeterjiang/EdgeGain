@@ -6,7 +6,7 @@
 | Section 4.2 | [Paired comparisons](val500/paired.csv), [all models](val500/all_models.csv) | Differences and interval bounds are in percentage points. Rows labeled archive come from earlier runs. |
 | Table 2 | [Contours](contours/summary.csv), [paired comparisons](contours/paired.csv), [per class](contours/per_class.csv) | Use group 500. BF1_3 uses a three-pixel tolerance. ASSD is measured in pixels. |
 | Section 5.1 | [Wall errors](val500/wall.csv), [495-image subset](val495/all_models.csv) | The subset excludes five previously identified difficult images and describes sensitivity only. |
-| Section 5.3 | [Campus images](campus.csv) | Changes relative to E1 and E0 on unlabeled photographs. |
+| Section 5.3 | [BNBU campus gallery](https://www.bnbu.edu.cn/campus_life/campus_photos.htm) | The paper summarizes prediction changes across 17 unlabeled campus photographs. |
 | Training | [Folds](training/folds.json), [final history](training/final/history.csv) | Sequence groups stay intact across the five folds. |
 
 In the validation summary, mIoU and hit rates are fractions. Multiply them by 100 to obtain percentages. Contour precision, recall and F1 are already percentages.

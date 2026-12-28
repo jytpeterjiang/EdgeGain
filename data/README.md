@@ -19,6 +19,4 @@ Alternatively, set `CITYSCAPES` to the folder containing `leftImg8bit` and `gtFi
 
 ## BNBU campus photographs
 
-The [BNBU campus gallery](https://www.bnbu.edu.cn/campus_life/campus_photos.htm) provided the 17 unlabeled images used in Section 5.3. [The photo manifest](../output/campus.csv) gives each filename, gallery page, source SHA-256 and edit counts. The team preserved aspect ratios and cropped the center to 2,048 × 1,024 pixels. The separate full football-field image in Figure 4 used padding and trimming. Counts describe prediction changes only.
-
-The submission includes source links and split metadata. Download the images separately from their providers.
+The 17 unlabeled photographs in Section 5.3 come from the [BNBU campus gallery](https://www.bnbu.edu.cn/campus_life/campus_photos.htm).

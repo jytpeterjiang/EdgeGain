@@ -25,7 +25,7 @@ The three selectors share the final MLP. The archived rows E2, G3 and B refer to
 | --- | --- |
 | [report](report) | Six-page paper and editable [LaTeX source](report/latex/main.tex) with four figures |
 | [demo](demo) | Presentation slides and video |
-| [data](data/README.md) | Cityscapes and BNBU photo sources, directory layout and label format |
+| [data](data/README.md) | Cityscapes setup, label format and the [BNBU campus gallery](https://www.bnbu.edu.cn/campus_life/campus_photos.htm) |
 | [model_weights](model_weights/README.md) | Official network, adapted head, point classifier and two gain regressors |
 | [src](src) | Training, inference, evaluation, analysis and split lists |
 | [output](output/README.md) | Original tables, image-level counts and training records |
