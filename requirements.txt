@@ -1,0 +1,9 @@
+# Python 3.12, Linux, CUDA 12.8 wheels for the original RTX 5090 setup
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.7.1+cu128
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+scipy==1.15.2
+scikit-learn==1.6.1
+joblib==1.6.0
+threadpoolctl==3.8.0

@@ -1,0 +1,10 @@
+task.md
+__pycache__/
+*.py[cod]
+.venv/
+data/*
+!data/README.md
+!data/*.csv
+output/reproduced/
+report/latex/main.*
+!report/latex/main.tex
