@@ -1,241 +1,310 @@
-﻿\documentclass[10pt,twocolumn,letterpaper]{article}
+\documentclass[10pt,twocolumn,letterpaper]{article}
 \usepackage[pagenumbers]{cvpr}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+\else
+  \usepackage[no-math]{fontspec}
+  \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+  \renewcommand{\ttdefault}{lmtt}
+\fi
 \usepackage{microtype}
+\captionsetup{skip=4pt}
+\linespread{0.97}
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \centering
+  {\Large\bfseries\@title\par}
+  \vskip 9pt
+  {\normalsize\@author\par}
+  \vskip 12pt}
+\makeatother
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{5pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayskip}{5pt plus 1pt minus 1pt}%
+  \setlength{\abovedisplayshortskip}{3pt}%
+  \setlength{\belowdisplayshortskip}{3pt}}
+
 \usepackage{balance}
 \input{preamble}
 \definecolor{ink}{HTML}{164C67}
 \usepackage[breaklinks,colorlinks,allcolors=ink]{hyperref}
 \hypersetup{pdftitle={Which Pixels Are Worth Refining? EdgeGain: Boundary-Guided Gain Prediction for PIDNet-S},
-  pdfauthor={Yutao Jiang, Yichen Ou, Guanghui Cheng}}
+  pdfauthor={Yutao Jiang, Yichen Ou, Guanghui Chen}}
 \def\confName{CVPR}
 \def\confYear{2026}
-\newcommand{\ours}{\mbox{EdgeGain}\xspace}
-\newcommand{\bfthree}{BF1@3\xspace}
 \setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
 \setlength{\dbltextfloatsep}{11pt plus 2pt minus 2pt}
 \setlength{\intextsep}{8pt plus 2pt minus 2pt}
 \hfuzz=0.3pt
 
-\title{Which Pixels Are Worth Refining?\\\ours: Boundary-Guided Gain Prediction for PIDNet-S}
-\author{\begin{tabular}{ccc}
-Yutao Jiang & Yichen Ou & Guanghui Cheng\\
-\normalsize 2430026079 & \normalsize 2430026159 & \normalsize 2430026010
-\end{tabular}\\[3pt]
+\title{Which Pixels Are Worth Refining?\\EdgeGain: Boundary-Guided Gain Prediction for PIDNet-S}
+\author{Yutao Jiang (2430026079) \quad Yichen Ou (2430026159) \quad Guanghui Chen (2430026010)\\[3pt]
 Beijing Normal-Hong Kong Baptist University\\
-{\normalsize Deep Learning for Computer Vision (1001) \quad Group 8 Final Project}}
+Deep Learning for Computer Vision (1001) \quad Group 8 Final Project}
 \begin{document}
 \maketitle
 
+
 \begin{abstract}
-An uncertain pixel may already have the right label. We propose \ours, a boundary-guided point selection method that predicts the expected benefit of refining individual pixels. It proposes candidates using PIDNet-S boundary scores and learns from the errors that five residual classifiers correct or introduce on held-out sequences. On 500 Cityscapes validation images, we compared selectors using the same residual classifier and a budget of up to 2,048 points per image. \ours achieved 5.1 times as many net boundary corrections as uncertainty sampling (16,737 versus 3,266). It improved boundary IoU in 15 of 19 classes, with an average gain of 0.028 percentage points across all classes. Compared with the official model, head adaptation and refinement together raised boundary mIoU by 0.631 points overall and 1.000 point on poles, traffic lights and signs. Boundary F1 at three pixels rose by 0.781 points.
+Semantic segmentation models often struggle to trace the edges of thin objects such as poles and traffic signs. One way to improve these boundaries is to revisit pixels where the model assigns similar probabilities to two classes. However, some of these pixels have actually already been correctly classified, and refining them may introduce new errors. We first adapt the segmentation head of PIDNet-S by giving extra weight to pixels near annotated boundaries. We then introduce EdgeGain, which uses predicted boundaries and past refinement outcomes to estimate where a second prediction will help. On 500 Cityscapes validation images, we used the same classifier and, with a limit of 2,048 points per image, compared different selection rules. EdgeGain achieved 5.1 times as many net boundary corrections as uncertainty sampling (16,737 versus 3,266). Boundary IoU improved in 15 of 19 classes, by 0.028 percentage points on average. Together, head adaptation and refinement improved boundary mIoU over the official PIDNet-S by 0.631 percentage points overall and 1.000 point across poles, traffic lights and signs.
 \end{abstract}
 
 \section{Introduction}
-A two-pixel shift can erase most of a narrow pole from a segmentation mask. The same shift along a building facade barely changes region overlap. Measuring accuracy near contours helps expose errors that region scores can obscure~\cite{cordts2016cityscapes,cheng2021boundary}.
 
-Revisiting uncertain pixels can also undo correct predictions. On Cityscapes, our second classifier corrected 50,375 boundary errors this way but introduced 47,109 new ones (Fig.~\ref{fig:fixes}).
+A two-pixel shift can move a predicted pole almost entirely off its true location. In contrast, applying the same offset along the building facade hardly changes the degree of overlap between the predicted region and the annotated region. Therefore, measuring accuracy near object contours makes these errors easier to see~\cite{cheng2021boundary,cordts2016cityscapes}.
+
+One way to improve boundary quality is to further refine a small number of pixels after initial semantic segmentation. For example, PointRend~\cite{kirillov2020pointrend} uses prediction uncertainty to identify locations that require further processing. When the two classes to which a pixel is most likely to belong have similar predicted probabilities, it indicates that the model has difficulty distinguishing between them; such pixels naturally become candidates for refinement.
+
+Even when the two probabilities are close, the model may have picked the right class. In our Cityscapes experiment, a second classifier revisited the most uncertain pixels and fixed 50,375 boundary errors. It also introduced 47,109 new ones (Fig.~\ref{fig:fixes}). Which pixels should we revisit if we want the corrections to outweigh the mistakes?
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figs/bfull_fixes.pdf}
-\caption{\textbf{Boundary corrections and new errors on Cityscapes.} All three selectors use the same residual head and can revisit up to 2,048 points per image. Across 500 images, \ours corrected 127,559 errors in the annotated boundary band and introduced 110,822, for a net gain of 16,737 correct pixels.}
+\includegraphics[width=0.92\linewidth]{figs/bfull_fixes.pdf}
+\caption{\textbf{Boundary corrections on 500 Cityscapes images.} Net corrections equal the number of errors fixed minus the number introduced in the annotated boundary band. EdgeGain corrected 127,559 and introduced 110,822. All three methods use the same classifier.}
 \label{fig:fixes}
 \end{figure}
 
+Firstly, we fine tune the semantic segmentation head using additional supervision at the real annotated boundaries. Subsequently, we proposed EdgeGain, which estimates the expected benefits of reprocessing each candidate pixel by learning from past refinement results. By fixing the upper limit of refinement classifiers and refinement points, we investigate whether this strategy can correct more existing errors with each new error introduced, and whether these corrections can further improve the overlap and alignment of contours.
+
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\linewidth]{figs/bfull_pipeline.pdf}
-\caption{\textbf{Point selection in \ours.} Top, a Cityscapes crop and its inference maps. Brighter pixels indicate higher uncertainty or boundary probability. Yellow marks candidate and selected points, enlarged for visibility. Counts refer to the full image. Below, five temporary heads supply targets for the regressor. At inference, one head trained on all training images refines the selected points.}
+\includegraphics[width=1\linewidth]{figs/bfull_pipeline.pdf}
+\caption{\textbf{How to choose pixels for EdgeGain.} The upward display shows the variation of a cropping area during the inference process. The brighter the pixel, the higher the uncertainty or boundary probability. The yellow dot is enlarged for viewing. Count for the entire image. Downward display shows how five temporary classifiers provide training targets for gain predictors. Only one refinement classifier runs at inference.}
 \label{fig:pipeline}
 \end{figure*}
 
-\ours uses PIDNet-S~\cite{xu2023pidnet} to locate likely contours and learns to rank pixels by the expected benefit of a second prediction. Keeping the classifier fixed, we test whether this ranking yields more corrections per new error and whether those corrections improve contour overlap and alignment.
-
 \section{Related Work}
-\textbf{Boundary supervision.}
-Gated-SCNN~\cite{takikawa2019gated} uses semantic features to gate a separate shape stream. PIDNet~\cite{xu2023pidnet} uses boundaries to decide how to combine local detail with context. We keep PIDNet's pretrained features fixed to measure how much a change in supervision can achieve through the final classifier alone.
 
-\textbf{Sparse refinement.}
-PointRend~\cite{kirillov2020pointrend} repeatedly upsamples predictions and classifies uncertain pixels using coarse and fine features. SparseRefine~\cite{liu2024sparserefine} extracts high-resolution features at high-entropy pixels and learns to fuse them with coarse predictions. Our point head predicts a residual from features available in a single full-resolution pass. This lets us vary the selection rule while keeping the same head.
+\noindent\textbf{Boundary supervision.} Gated SCNN~\cite{takikawa2019gated} utilizes semantic features to guide independent shape flows. PIDNet~\cite{xu2023pidnet} combines local details with contextual information through boundaries. We keep its features fixed to evaluate the contribution of additional supervision at the annotated contour to the performance improvement of the final classifier.
 
-\textbf{Learning when to refine.}
-Jitkrittum et al.~\cite{jitkrittum2023deferral} show why the first classifier's confidence alone may be a poor guide to when a second classifier will help. We study the same decision for individual pixels. Each training example records whether refinement corrected an error, introduced one or left the prediction's correctness unchanged. Edits near semantic boundaries carry more weight.
+\noindent\textbf{Sparse refinement.} PointRend~\cite{kirillov2020pointrend} repeatedly upsamples the prediction and uses coarse and fine features to classify uncertain points. SparseRefine~\cite{liu2024sparserefine} extracts high-resolution features at high-entropy pixels. Our classifier will reuse the features obtained from a single traversal, so we can change the selection rules while sharing the same classifier.
+
+\noindent\textbf{When to refine.} Jitkrittum et al.~\cite{jitkrittum2023deferral} suggest that the confidence level of the first classifier may not be a good indicator of when the second classifier will be effective. We study this decision for individual pixels and assign greater weight to corrections and errors near semantic boundaries.
 
 \section{Method}
-\label{sec:method}
-We first adapt the segmentation head to annotated contours. At inference, \ours combines uncertainty with the predicted boundary map to propose pixels for refinement. A regressor ranks these candidates by expected gain, and a residual classifier updates the selected pixels (Fig.~\ref{fig:pipeline}).
 
-\subsection{Adapting the semantic head}
-PIDNet applies an extra semantic loss where its predicted boundary probability exceeds 0.8. Missed contours receive only ordinary semantic supervision. To include them in the extra loss, we form a band $\mathcal B_4(y)$ from the annotations. A valid pixel belongs to the band if its $9{\times}9$ neighborhood contains at least two distinct non-void classes.
+We adapt the segmentation head once, then freeze it. For each new image, EdgeGain proposes candidate pixels, ranks them by expected gain and sends the highest-ranked candidates to a residual classifier (Fig.~\ref{fig:pipeline}).
 
-Starting from the official weights, we update only the 150,419 parameters in \texttt{final\_layer}. For upsampled logits $z$ and labels $y$, our adapted head (E1) minimizes
+\subsection{Adapting the segmentation head}
+
+PIDNet applies an extra semantic loss where its predicted boundary probability exceeds 0.8. A missed contour receives only ordinary semantic supervision. We instead construct a band $B$ from the annotations. A valid pixel belongs to $B$ if its 9 $\times$ 9 neighborhood contains at least two distinct non-void classes.
+
+Starting from the official model (E0), we update only the 150,419 parameters in its final classification layer. For upsampled class scores $z$ and labels $y$, the adapted head (E1) minimizes the following loss.
+
 \begin{equation}
-\mathcal L = \mathcal L_{\mathrm{OHEM}} +
-  \frac{2}{\max(1,|\mathcal B_4(y)|)}\sum_{i\in\mathcal B_4(y)}
-  \mathrm{CE}(z_i,y_i).
-\label{eq:band}
+L=L_{\mathrm{OHEM}}+\frac{2}{\max(1,|B|)}\sum_{i\in B}\mathrm{CE}(z_i,y_i)
 \end{equation}
-The first term uses class-weighted online hard example mining (OHEM)~\cite{shrivastava2016training}. The second averages cross-entropy over the band and doubles its weight. We freeze batch normalization statistics during adaptation and keep E1 fixed throughout point training and selection.
+
+The first term uses class-weighted online hard example mining (OHEM)~\cite{shrivastava2016training}. The second doubles the mean cross-entropy over the band. We freeze batch normalization statistics during adaptation. E1 stays fixed during point training and selection.
 
 \subsection{Proposing and correcting points}
-Let $p_{i,1}$ and $p_{i,2}$ be the two largest softmax probabilities at pixel $i$, in descending order. We upsample the boundary branch (D) logits and apply a sigmoid to obtain $b_i$. Our uncertainty and candidate scores are
-\begin{equation}
-u_i=1-(p_{i,1}-p_{i,2}),\qquad s_i=u_i(1+b_i).
-\label{eq:score}
-\end{equation}
-We keep the 8,192 points with the highest $s_i$. Boundary evidence can at most double a pixel's score, so highly uncertain pixels can still qualify even if the D branch misses the contour.
 
-For each point, we bilinearly sample 32 features from the stride-four map and concatenate them with 19 upsampled logits and two normalized coordinates. A 53--128--128--19 multilayer perceptron (MLP) predicts a residual $r_i$ that updates the logits to $z'_i=z_i+0.5r_i$. The MLP uses ReLU activations and a zero-initialized output layer. We train its 25,875 parameters by minimizing cross-entropy at the 512 most uncertain points in each $1024{\times}512$ crop. Selecting training points by $u_i$ alone lets all selectors share one MLP.
+At each pixel $i$, let $p_{i,1}$ and $p_{i,2}$ denote the two highest class probabilities in descending order. Upsampling the logits of the boundary branch and applying the sigmoid function yields the boundary probability $b_{i}$. We calculate the uncertainty $u_{i}$ and candidate score $s_{i}$.
+
+\begin{equation}
+u_i=1-(p_{i,1}-p_{i,2}),\qquad s_i=u_i(1+b_i)
+\end{equation}
+
+We keep the highest score of 8192. Boundary evidence can at most double a score, so a highly uncertain pixel can still qualify if the boundary branch misses the contour.
+
+For each selected point, we sample 32 features from the stride-four map by bilinear interpolation and append 19 upsampled logits and two normalized coordinates. A 53--128--128--19 multilayer perceptron (MLP) predicts a residual $r_{i}$. We add half of this residual to the original logits and take the highest-scoring class.
+
+The MLP has 25,875 parameters, ReLU activations and a zero-initialized output layer. We use cross entropy loss to train on the most uncertain 512 points in each 1024 $\times$ 512 cropped image. This universal training rule enables three selectors to share a multi-layer perceptron (MLP).
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Cityscapes validation, 500 images.} The last three rows share the adapted head and MLP. Thin B averages boundary IoU for poles, traffic lights and signs. Valid and Band hit give the percentages of selected points with valid labels and in the valid boundary band, respectively. IoUs are percentages. RTX 5090 times include selection and transfers. We compute differences before rounding.}
+\caption{\textbf{Cityscapes validation results on 500 images.} The last three rows share E1 and the same MLP. Thin B averages boundary IoU for poles, traffic lights and signs. Valid and Band hit report the percentages of all selected points with valid labels and in the valid boundary band, respectively. IoUs are percentages. Times are medians on an RTX 5090. Differences use unrounded scores.}
 \label{tab:main}
 \small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
 \toprule
-Model & Selection rule & mIoU & B-mIoU & Thin B & Pts/image & Valid & Band hit & ms (med.)\\
+Model & Selection rule & mIoU & B-mIoU & Thin B & Pts/image & Valid & Band hit & ms/image\\
 \midrule
 Official (E0) & None & \textbf{78.758} & 25.169 & 31.485 & 0 & --- & --- & 66.55\\
 Adapted (E1) & None & 78.711 & 25.766 & 32.450 & 0 & --- & --- & 65.48\\
 \midrule
-Uncertainty & Top $u_i$ & 78.712 & 25.772 & 32.465 & 2,048.0 & 40.44 & 21.23 & 68.81\\
-Gain only & $u_i$, plain gain & 78.716 & 25.777 & 32.475 & 2,047.3 & 20.41 & 10.45 & 156.48\\
-\textbf{\ours (ours)} & $s_i$, weighted gain & 78.726 & \textbf{25.800} & \textbf{32.485} & 2,044.8 & 82.37 & 58.27 & 157.94\\
+Uncertainty & Top uncertainty & 78.712 & 25.772 & 32.465 & 2,048.0 & 40.44 & 21.23 & 68.81\\
+Gain only & Plain gain & 78.716 & 25.777 & 32.475 & 2,047.3 & 20.41 & 10.45 & 156.48\\
+\textbf{EdgeGain} & Weighted gain & 78.726 & \textbf{25.800} & \textbf{32.485} & 2,044.8 & 82.37 & 58.27 & 157.94\\
 \bottomrule
 \end{tabular*}
 \end{table*}
 
 \subsection{Learning the value of an edit}
-Let $c_i$ and $c'_i$ be the classes before and after a proposed edit. We assign each valid candidate the signed target
+
+For each valid candidate, we will compare the predicted categories $c_{i}$ and $c'_{i}$, before and after refinement with the true category $y_{i}$. When the prediction is correct, the indicator value is 1, otherwise it is 0.
+
 \begin{equation}
-t_i=w_i\bigl(\mathbf{1}[c'_i=y_i]-\mathbf{1}[c_i=y_i]\bigr),
-\label{eq:gain}
+t_i=w_i\bigl(\mathbf{1}[c_i^\prime=y_i]-\mathbf{1}[c_i=y_i]\bigr)
 \end{equation}
-where $w_i=3$ in the valid $7{\times}7$ ground-truth boundary band and $1$ elsewhere. A correction in this band earns $+3$, and an edit that introduces an error scores $-3$. Switching between two incorrect classes scores zero.
 
-\textbf{Out-of-fold targets.}
-We split 2,825 training images into five folds by city and sequence, keeping all 1,830 city--sequence pairs intact. Each temporary MLP trains on 2,260 images and supplies targets for the other 565. Only the MLP uses this split. E1 has seen all 2,825 images.
+Within the effective 7 $\times$ 7 real boundary zone, the weight  $w_{i}$ is 3 and outside the boundary zone is 1. Correcting an error within the boundary zone earns$+3$ points, while introducing an error earns $-3$ points. Switching between two incorrect classes scores zero.
 
-\textbf{Gain regression and inference.}
-We fit a histogram gradient boosting regressor~\cite{pedregosa2011scikit} to 19,859,715 valid candidates. Its inputs are $u_i$, $b_i$, distance to the predicted boundary, the fraction of 24 neighbors with a different label, entropy, the top two probabilities and their class IDs. At inference, one MLP trained on all 2,825 images updates only the points with the highest positive predicted gains, up to 2,048 per image.
+\noindent\textbf{Out-of-fold targets.} We split 2,825 training images into five folds by city and sequence, keeping all 1,830 city--sequence pairs intact. Each temporary MLP trains on 2,260 images and supplies targets for the other 565. Only the MLP uses this split. E1 has seen all 2,825 images.
+
+\noindent\textbf{Gain prediction.} We fit a histogram gradient boosting regressor~\cite{pedregosa2011scikit} to 19,859,715 valid candidates. Its nine inputs are uncertainty, boundary probability, distance to the predicted contour, the fraction of 24 neighbors with a different label, entropy, the top two probabilities and their class IDs.
+
+At inference, we rank the candidates by predicted gain. One MLP trained on all 2,825 images updates up to 2,048 points with the highest positive gains. Selection uses only model outputs.
 
 \section{Experiments}
+
 \subsection{Protocol}
-\textbf{Data.}
-We use the 19 street-scene classes in the Cityscapes evaluation~\cite{cordts2016cityscapes}. We reserve 150 training images from 55 sequences for development and train on the other 2,825. All 500 validation images are evaluated at $2048{\times}1024$. We also examine predictions on campus photographs (Sec.~\ref{sec:campus}).
 
-\textbf{Optimization.}
-We normalize RGB values with ImageNet statistics and upsample logits by bilinear interpolation with aligned corners. We train E1 for four epochs with Nesterov SGD, using batches of four random $1024{\times}1024$ crops at native scale and random horizontal flips. The learning rate decays from $10^{-3}$ on a polynomial schedule with exponent 0.9. Each point head trains for four epochs with AdamW~\cite{loshchilov2019adamw} at $3{\times}10^{-4}$ and batch size two. The regressor minimizes squared error with 60 trees, at most 15 leaves per tree and a learning rate of 0.08. We use seed 42 for the final run.
+\noindent\textbf{Data.} We evaluate all 19 Cityscapes street-scene classes~\cite{cordts2016cityscapes}. We reserve 150 training images from 55 sequences for development and train on the remaining 2,825. We evaluate all 500 validation images at 2,048 $\times$ 1,024 and examine transfer to campus photographs in Section~\ref{sec:campus}.
 
-\textbf{Metrics.}
-We pool intersections and unions across images, compute each class's intersection over union (IoU) and average over classes. For boundary mIoU (B-mIoU), we compare the pixels of each class within separate prediction and annotation bands. A pixel lies in a band if its $7{\times}7$ window contains a class change. We exclude windows that touch a void annotation. Thin B averages boundary IoU over poles, traffic lights and signs.
+\noindent\textbf{Optimization.} We normalized the RGB values using ImageNet's statistical data and upsampled the logits with aligned corners using bilinear interpolation. We train E1 with Nesterov SGD for four epochs using batches of four random 1,024 $\times$ 1,024 crops at native scale and random horizontal flips. The learning rate starts at 10$^{-3}$ and follows a polynomial schedule with exponent 0.9. Each point head trains for four epochs with AdamW~\cite{loshchilov2019adamw} at 3 $\times$ 10$^{-4}$ and batch size two. The regressor minimizes squared error with 60 trees, at most 15 leaves per tree and a learning rate of 0.08. We use seed 42 for the final run.
 
-Following Gated-SCNN~\cite{takikawa2019gated}, we measure contour F1 at a three-pixel tolerance (\bfthree). Contour pixels border a different valid class in their four-neighborhood. Precision measures the fraction of predicted contour pixels within three pixels of a true contour of the same class. Recall reverses the match. We allow many-to-one matches, pool counts by class and average class F1 scores. For paired 95\% intervals, we resample images 2,000 times and recompute both models' pooled scores on each draw.
+\noindent\textbf{Metrics.} We summarize the intersection and union in the image, calculate the intersection to union ratio (IoU) for each category, and take the average for all categories. Boundary mIoU (B-mIoU) compares each class within separate predicted and annotated boundary bands. We include a pixel in a band if its 7 $\times$ 7 window contains a class change. We exclude windows that touch a void annotation. Thin B averages boundary IoU over poles, traffic lights and signs.
 
-\subsection{How much does each stage contribute?}
-\textbf{Head adaptation.}
-Compared with E0, \ours improved boundary IoU in 18 of 19 classes. Poles gained the most ($+1.242$ percentage points, pp). B-mIoU rose by 0.631 pp $[0.470,0.802]$ overall and by 1.000 pp $[0.879,1.119]$ on the three thin classes. Head adaptation accounted for 0.597 pp of the overall gain. On the same features and crops, a head trained with OHEM alone reached 25.309\% B-mIoU. The band loss added 0.457 pp.
+Following Gated-SCNN~\cite{takikawa2019gated}, we measure contour F1 at a three-pixel tolerance (BF1@3). Contour pixels border a different valid class in their four-neighborhood. Precision measures the fraction of predicted contour pixels within three pixels of a true contour of the same class. Recall reverses the match. We allow many-to-one matches, pool counts by class and average class F1 scores. For paired 95\% intervals, we resample images 2,000 times and recompute both models’ pooled scores on each draw.
 
-\textbf{Point selection.}
-Under uncertainty sampling, only 40.44\% of selected points had valid annotations. With \ours this rose to 82.37\% (Table~\ref{tab:main}). Among those valid points, the fraction on annotated boundaries rose from 52.48\% to 70.75\%. Both selectors relied solely on model outputs.
-
-With the same MLP, \ours improved boundary IoU over uncertainty sampling in 15 of 19 classes, by 0.028 pp on average $[0.020,0.036]$. It gained 0.023 pp $[0.015,0.031]$ over unweighted gain ranking on the 8,192 most uncertain points. That comparison changes both the candidate pool and the target weights.
-
-To isolate the effect of weighting, an earlier experiment kept the candidates fixed. We trained the MLP on 100 images and two regressors on 500 images from separate sequences. Tripling the boundary weight led to 49,455 fewer new boundary errors and 42,255 fewer corrections. B-mIoU rose by 0.011 pp $[0.006,0.016]$. Full training added 0.026 pp, though training set size, target generation and the number of selected points all changed together.
-
-\textbf{Runtime.}
-After three warm-ups, we rotated model order and synchronized the GPU for each measurement. We timed preprocessing, inference, CPU selection and transfers, excluding disk I/O and evaluation. Uncertainty sampling added 3.33 ms over E1. Both gain selectors computed neighborhood features and took about 157 ms per image (Table~\ref{tab:main}).
+\noindent\textbf{Net corrections.} For each selector, we count how many E1 errors it fixes and how many correct labels it changes to errors in the annotated boundary band. Their difference is the net number of boundary corrections (Fig.~\ref{fig:fixes}).
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\linewidth]{figs/bfull_city.pdf}
-\caption{\textbf{Boundary edits on Cityscapes.} We chose two images with large net gains (Frankfurt and M\"unster) and a difficult wall in Lindau. The last column shows enlarged edits to E1 against true contours in gray. In the first two crops, \ours fixed 101 and 68 errors and introduced 22 and 6, respectively. Much of the wall remained labeled as vegetation or building. Dark regions in the ground truth denote void.}
+\includegraphics[width=0.90\linewidth]{figs/bfull_city.pdf}
+\caption{\textbf{Where refinement succeeds and fails.} The last column shows the enlarged editing of E1 relative to the gray true contour. EdgeGain fixed 101 and 68 errors, respectively, and introduced 22 and 6 errors in the cropped images of Frankfurt and Münster. In the forest path, most of the walls are still marked as vegetation or buildings. The dark areas in the comments indicate blank spaces.}
 \label{fig:city}
 \end{figure*}
 
+\subsection{How much does each stage contribute?}
+
+\noindent\textbf{Head adaptation.} Compared with E0, EdgeGain improved boundary IoU in 18 of 19 classes. Poles gained the most (+1.242 percentage points, pp). B-mIoU rose by 0.631 pp [0.470, 0.802] overall and by 1.000 pp [0.879,1.119] on the three thin classes. Head adaptation accounted for 0.597 pp of the overall gain. On the same features and crops, a head trained with OHEM alone reached 25.309\% B-mIoU. The band loss added 0.457 pp.
+
+\noindent\textbf{Point selection.} Under uncertainty sampling, only 40.44\% of selected points had valid annotations. With EdgeGain this rose to 82.37\% (Table~\ref{tab:main}). Among those valid points, the fraction on annotated boundaries rose from 52.48\% to 70.75\%. Both selectors relied solely on model outputs.
+
+With the same MLP, EdgeGain improved boundary IoU over uncertainty sampling in 15 of 19 classes, by 0.028 pp on average [0.020, 0.036]. At the 8192 most uncertain points, its gain compared to the unweighted gain ranking is 0.023 percentage points [0.015, 0.031].That comparison changes both the candidate pool and the target weights.
+
+In order to examine the impact of weighting separately, our previous experiment kept the candidate objects unchanged. We trained a multi-layer perceptron (MLP) on 100 images from different sequences and two regressors on 500 images. Tripling the boundary weight led to 49,455 fewer new boundary errors and 42,255 fewer corrections. B-mIoU rose by 0.011 pp [0.006, 0.016]. Although the size of the training set, target generation, and selected points all changed simultaneously, the overall training still increased by 0.026 percentage points.
+
+\noindent\textbf{Runtime.} After three rounds of preheating, we rotated the model order and synchronized the GPU for each measurement. We timed preprocessing, inference, CPU selection and transfers, excluding disk I/O and evaluation. Uncertainty sampling added 3.33 ms over E1. Both gain selectors computed neighborhood features and took about 157 ms per image (Table~\ref{tab:main}).
+
 \subsection{Do corrected pixels improve contours?}
 
-Across all valid pixels, \ours fixed 185,274 of E1's errors and introduced 147,496. Within the boundary band, both counts exceeded those for uncertainty sampling (Fig.~\ref{fig:fixes}). For every 100 new boundary errors, uncertainty sampling corrected 107 existing errors, compared with 115 for \ours. Among boundary edits that fixed or introduced an error, the share that introduced one fell from 48.32\% to 46.49\%, a drop of 1.84 pp $[1.28,2.39]$.
+Among all valid pixels, EdgeGain corrected 185274 errors in E1 and introduced 147496 errors. Within the boundary band, both of these numbers exceed the number of uncertainty samples (Figure~\ref{fig:fixes}). For every 100 new boundary errors, uncertainty sampling corrected 107 existing errors, compared with 115 for EdgeGain. Among boundary edits that fixed or introduced an error, the share that introduced one fell from 48.32\% to 46.49\%, a drop of 1.84 pp [1.28,2.39].
 
-The 16,737 net boundary corrections raised B-mIoU by 0.034 pp over E1 $[0.025,0.044]$. The selected points covered just 345,404 of E1's 15.61 million boundary errors (2.21\%).
+The 16,737 net boundary corrections raised B-mIoU by 0.034 pp over E1 [0.025, 0.044]. The selected points covered just 345,404 of E1’s 15.61 million boundary errors (2.21\%).
 
-On 352 images, \ours fixed more boundary errors than it introduced. B-mIoU still fell on 80 of them. In Frankfurt frame \texttt{000000\_000294}, for example, 57 more boundary pixels were correct after refinement, yet B-mIoU fell by 2.11 pp. A single edit can shift the predicted band around it, changing which neighboring pixels count toward overlap. The gain target also counts individual pixels, whereas B-mIoU gives each class equal weight.
-
-\begin{table}[t]
+\begin{figure*}[t]
 \centering
-\caption{\textbf{Contour matching within 3 px on 500 images (\%).} Adaptation raised recall. Refinement recovered some precision and gave \ours the highest mean class F1.}
+\includegraphics[width=0.85\linewidth]{figs/bfull_campus.pdf}
+\caption{\textbf{Transfer to campus photographs.} The football field (top) and main entrance (bottom) come from the BNBU gallery~\cite{bnbuPhotos}. Red denotes people and gray denotes poles. The enlarged yellow marks indicate changes relative to E1. Without pixel labels, their correctness is unknown.}
+\label{fig:campus}
+\end{figure*}
+
+On 352 images, EdgeGain corrected more boundary errors than it introduced. B-mIoU still fell on 80 of them. In Frankfurt frame 000000\_000294, for example, 57 more boundary pixels were correct after refinement, yet B-mIoU fell by 2.11 pp. A single edit can shift the predicted band around it, changing which neighboring pixels count toward overlap. The gain target also counts individual pixels, whereas B-mIoU gives each class equal weight.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Contour matching within three pixels (\%).} Head adaptation raised recall. Refinement recovered some precision and gave EdgeGain the highest mean class F1.}
 \label{tab:f1}
 \small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
 \toprule
-Model & Precision & Recall & \bfthree\\
+Model & Precision & Recall & BF1@3\\
 \midrule
 Official & \textbf{63.155} & 59.678 & 61.282\\
 Adapted head & 62.669 & \textbf{61.521} & 62.028\\
-\ours & 62.801 & 61.466 & \textbf{62.064}\\
+\textbf{EdgeGain} & 62.801 & 61.466 & \textbf{62.064}\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-Compared with E0, \ours gained 0.781 pp $[0.458,1.137]$ in \bfthree, largely through a 1.789 pp rise in recall (Table~\ref{tab:f1}). Refinement alone raised precision by 0.132 pp and lowered recall by 0.055 pp, adding 0.036 pp $[0.022,0.048]$ to E1's \bfthree. The full pipeline also improved F1 over E0 at tolerances of one, two and five pixels.
+Compared with E0, EdgeGain gained 0.781 pp [0.458,1.137] in BF1@3, largely through a 1.789 pp rise in recall (Table~\ref{tab:f1}). Refinement alone raised precision by 0.132 pp and lowered recall by 0.055 pp, adding 0.036 pp [0.022, 0.048] to E1’s BF1@3. The full pipeline also improved F1 over E0 at tolerances of one, two and five pixels.
 
-At a three-pixel tolerance, F1 treats a four-pixel miss and a forty-pixel miss alike. Average symmetric surface distance (ASSD)~\cite{bilic2023lits} accounts for the size of the miss. We sum nearest-contour distances in both directions, divide by the combined point count per class and average across classes. We use 5,813 image--class pairs with contours in the labels, E0, \ours and the seed-42 smoothing model (Sec.~\ref{sec:alt}). ASSD fell from 26.17 px for E0 to 25.95 px for \ours. The interval for the change spans zero ($[-0.95,0.54]$ px).
+At a three-pixel tolerance, F1 treats a four-pixel miss and a forty-pixel miss alike. Average symmetric surface distance (ASSD)~\cite{bilic2023lits} accounts for the size of the miss. We sum nearest-contour distances in both directions, divide by the combined point count per class and average across classes. We use 5,813 image--class pairs with contours in the labels, E0, EdgeGain and the seed-42 smoothing model (Sec.~\ref{sec:alt}). ASSD fell from 26.17 px for E0 to 25.95 px for EdgeGain. The interval for the change spans zero ([$-$0.95, 0.54] px).
 
 \section{Discussion}
+
 \subsection{Why wall interiors still fail}
-In the Lindau example (Fig.~\ref{fig:city}), E1 labeled much of a wall as vegetation. Refinement changed pixels along the contour but left most of the interior untouched. Across the validation set, \ours improved \bfthree over E0 by 0.91 pp for walls and 1.33 pp for fences, even as region IoU fell by 1.25 and 0.92 pp, respectively. Across all 19 classes, full-image mIoU changed by $-0.032$ pp $[-0.290,0.260]$.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\linewidth]{figs/bfull_campus.pdf}
-\caption{\textbf{\ours on campus.} The full football photograph (top) and main entrance (bottom) come from the BNBU gallery~\cite{bnbuPhotos}. Red denotes people and gray denotes poles. Enlarged yellow marks show where \ours changed the adapted head's predictions (E1).}
-\label{fig:campus}
-\end{figure*}
+In the example of the forest path (Figure~\ref{fig:city}), E1 marks most of the walls as vegetation. The refinement operation changes the pixels on the contour line, but most of the internal areas remain unchanged. Throughout the entire validation set, EdgeGain makes the walls BF1@3 The indicator has increased by 0.91 percentage points compared to E0, making the fence BF1@3 The indicator increased by 1.33 percentage points, although the regional integration ratio (IoU) decreased by 1.25 and 0.92 percentage points, respectively. Among all 19 categories, the total image intersection to union ratio (mIoU) changed by -0.032 percentage points [-0.290, 0.260].
 
-To count errors inside walls, we eroded the annotated wall mask with a $9{\times}9$ square. Five images stood out in an earlier run because wall errors increased sharply. On those images, \ours made 123,125 more interior errors than E0. E1 already accounted for 123,060 of them. On the other 495 images, \ours made 13,823 fewer errors than E0. Excluding the five images shifted the mIoU difference to $+0.061$ pp $[-0.183,0.319]$, while the boundary gain held at $+0.640$ pp. Since we chose those cases by their errors, we use this subset only to assess sensitivity. Our main comparison includes all 500 images.
+We counted interior errors after eroding the annotated wall mask with a 9 $\times$ 9 square. Five images stood out in an earlier run. On these, EdgeGain made 123,125 more wall-interior errors than E0, of which E1 already accounted for 123,060. On the other 495 images, EdgeGain made 13,823 fewer errors than E0. Excluding the five cases shifted the mIoU difference to +0.061 pp [$-$0.183, 0.319], with a boundary gain of +0.640 pp. We selected these cases by their errors, so this subset measures sensitivity only. Our main results use all 500 images.
 
 \subsection{Alternative refinement strategies}
 \label{sec:alt}
-\textbf{Context at selected points.}
-With 500 training images, a Transformer attending to selected points in local windows reached 25.775\% B-mIoU, compared with 25.769\% for the MLP. Cross-attention to eight neighbors gained just 0.0012 pp over averaging their features. We kept the simpler MLP for the full-data comparison of selection rules.
 
-\textbf{Protecting interiors.}
-We repeated the head experiments with seeds 42 and 43. Halving the boundary weight reduced B-mIoU by 0.115 pp. Unfreezing the pyramid pooling module (PAPPM) for four epochs reduced it by 0.454 pp. We then tested a smoothing filter that averages probabilities within $15{\times}15$ windows while preserving predictions near boundaries. Compared with the same heads before filtering, B-mIoU rose by 0.025 pp and the wall-interior error rate fell by only 0.009 pp.
+\noindent\textbf{Context at selected points.} With 500 training images, a Transformer attending to selected points in local windows reached 25.775\% B-mIoU, compared with 25.769\% for the MLP. Cross-attention to eight neighbors gained just 0.0012 pp over averaging their features. We kept the simpler MLP for the full-data comparison of selection rules.
 
-The filter had little local evidence to draw on. Across both seeds, we examined wall-interior pixels that E0 classified correctly and the retrained heads missed. For 95.53\% of them, at most half the $15{\times}15$ neighborhood was labeled wall.
+\noindent\textbf{Protecting interiors.} We repeated the head experiments with seeds 42 and 43. Halving the boundary weight reduced B-mIoU by 0.115 percentage points. After thawing the Pyramid Pooling Module (PAPPM) for four training cycles, B-mIoU decreased by 0.454 percentage points. Subsequently, we tested a smoothing filter that averages probabilities within a 15 $\times$ 15 window while preserving the predicted results near the boundaries.Compared with the same heads before filtering, B-mIoU rose by 0.025 pp and the wall-interior error rate fell by only 0.009 pp.
+
+The filter had little local evidence to draw on. Across both seeds, we examined wall-interior pixels that E0 classified correctly and the retrained heads missed. For 95.53\% of them, at most half the 15 $\times$ 15 neighborhood was labeled wall.
 
 \subsection{Transfer to campus photographs}
 \label{sec:campus}
-We applied the Cityscapes models to 17 photographs from seven pages of the BNBU gallery~\cite{bnbuPhotos} without retuning. We preserved each photograph's aspect ratio and took a $2048{\times}1024$ center crop. Across these crops, \ours selected 34,724 points and changed 13,187 of E1's labels, with a median of 807 changes per image.
 
-At the main entrance, 359 of 811 edits involved poles, including 160 switches from pole to vegetation. For Fig.~\ref{fig:campus}, we also ran all three models on the full $2048{\times}1195$ football photo, padding 21 rows at the bottom and trimming the outputs. In this separate run, 525 of 896 edits involved people. Without pixel annotations, we cannot tell how many edits corrected errors.
+Without retuning, we tested 17 photographs from seven pages of the BNBU gallery~\cite{bnbuPhotos}. We preserved aspect ratios and took 2,048 $\times$ 1,024 center crops. EdgeGain selected 34724 points and changed 13187 labels, with an average of 807 changes per image.
+
+At the entrance, 359 out of 811 edits involve utility poles, including 160 changes from utility poles to vegetation. We also evaluated the full 2,048 $\times$ 1,195 football photo separately (Fig.~\ref{fig:campus}), padding 21 rows and trimming the outputs. Of 896 edits, 525 involved people.
 
 \subsection{Limits of the evidence}
-We trained the full pipeline once, with seed 42. The five folds provided targets for one regressor, so they cannot measure variation across training runs. The final MLP may also make different errors from the fold models. Our intervals reflect image sampling with fixed weights. Repeated comparisons on the validation set may favor the selected configuration.
 
-With seed 42, protected smoothing led \ours by 0.016 pp in \bfthree, with an interval spanning zero. The methods used different adapted heads. Isolating the effect of refinement would require the same starting predictions.
+We trained the full pipeline once (seed 42). The five folds supplied training targets for one regressor. The final machine learning model (MLP) may generate different errors. Our interval captures the changes between images under fixed weights, but does not address the changes between training runs. Repeated validation comparisons may favor the chosen configuration.
 
-Since correcting a pixel can reduce boundary overlap, we would test whether ranking edits by their predicted effect on local class overlap improves B-mIoU over signed pixel gain at equal latency.
+In the case of seed 42, protecting smoothness BF1@3 The EdgeGain in has increased by 0.016 percentage points. The interval crosses zero and the two methods use different adaptive heads. Direct comparison requires the same initial prediction.
+
+Will sorting edits based on predicted local overlap changes improve B-mIoU more effectively than sorting them based on pixel gain under the same delay?
 
 \section{Conclusion}
-With the same point budget, \ours achieved 5.1 times as many net boundary corrections as uncertainty sampling. Boundary IoU rose by 0.028 pp on average and by 0.094 pp for poles, the largest gain of any class.
 
-The adapted head alone delivered 95\% of the B-mIoU gain over PIDNet-S in 65.48 ms per image. Refinement added 0.034 pp at a cost of 92.45 ms per image.
+A pixel is worth revisiting when the refiner is more likely to fix an error than to introduce one. At the same point limit, EdgeGain achieved 5.1 times as many net boundary corrections as uncertainty sampling. Boundary IoU rose by 0.028 pp overall and by 0.094 pp for poles, the largest class gain.
 
-Pixels are worth revisiting when the refinement model is more likely to fix an error than to introduce one. On Cityscapes, combining boundary guidance with expected gain prediction outperformed uncertainty sampling in both net boundary corrections and boundary mIoU.
+E1 delivered 95\% of the B-mIoU gain over the official PIDNet-S at 65.48 ms per image. Refinement added 0.034 pp at a further cost of 92.45 ms per image.
 
 \section*{Individual Contributions}
-\noindent\textbf{Yutao Jiang} built the baseline and evaluation pipeline, tested head adaptation and drafted the report and slides.
 
-\noindent\textbf{Yichen Ou} evaluated local models, residual point heads and attention, then ran the two-seed controls and analyzed wall errors and smoothing.
+\noindent\textbf{Yutao Jiang} built a baseline and evaluation process, tested the head adaptation, and drafted a report.
 
-\noindent\textbf{Guanghui Cheng} developed boundary-guided gain prediction, trained \ours with five-fold targets and evaluated difficult scenes, boundary F1 and ASSD.
+\smallskip
+\noindent\textbf{Yichen Ou} evaluated the local model, residual nodding, and attention mechanism, conducted a dual seed control experiment, and analyzed wall errors and smoothness.
+
+\smallskip
+\noindent\textbf{Guanghui Chen} developed boundary-guided gain prediction, trained EdgeGain with five-fold targets and evaluated difficult scenes, boundary F1 and ASSD and drafted slides.
 
 \clearpage
 \balance
 {\small
-\bibliographystyle{ieeenat_fullname}
-\bibliography{main}
+\begin{thebibliography}{12}
+
+\bibitem{bnbuPhotos}
+Beijing Normal-Hong Kong Baptist University. Campus photos. \url{https://www.bnbu.edu.cn/campus_life/campus_photos.htm}. Accessed December 27, 2026.
+
+\bibitem{bilic2023lits}
+Patrick Bilic, Patrick Christ, Hongwei Bran Li, Eugene Vorontsov, Avi Ben-Cohen, Georgios Kaissis, et al. The liver tumor segmentation benchmark (LiTS). Medical Image Analysis, 84, 102680, 2023.
+
+\bibitem{cheng2021boundary}
+Bowen Cheng, Ross Girshick, Piotr Dollár, Alexander C. Berg, and Alexander Kirillov. Boundary IoU: Improving object-centric image segmentation evaluation. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 15334--15342, 2021.
+
+\bibitem{cordts2016cityscapes}
+Marius Cordts, Mohamed Omran, Sebastian Ramos, Timo Rehfeld, Markus Enzweiler, Rodrigo Benenson, Uwe Franke, Stefan Roth, and Bernt Schiele. The Cityscapes dataset for semantic urban scene understanding. In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), pp. 3213--3223, 2016.
+
+\bibitem{jitkrittum2023deferral}
+Wittawat Jitkrittum, Neha Gupta, Aditya Krishna Menon, Harikrishna Narasimhan, Ankit Singh Rawat, and Sanjiv Kumar. When does confidence-based cascade deferral suffice? In Advances in Neural Information Processing Systems (NeurIPS), 2023.
+
+\bibitem{kirillov2020pointrend}
+Alexander Kirillov, Yuxin Wu, Kaiming He, and Ross Girshick. PointRend: Image segmentation as rendering. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 9799--9808, 2020.
+
+\bibitem{liu2024sparserefine}
+Zhijian Liu, Zhuoyang Zhang, Samir Khaki, Shang Yang, Haotian Tang, Chenfeng Xu, Kurt Keutzer, and Song Han. Sparse refinement for efficient high-resolution semantic segmentation. In Proceedings of the European Conference on Computer Vision (ECCV), 2024.
+
+\bibitem{loshchilov2019adamw}
+Ilya Loshchilov and Frank Hutter. Decoupled weight decay regularization. In International Conference on Learning Representations (ICLR), 2019.
+
+\bibitem{pedregosa2011scikit}
+Fabian Pedregosa, Gaël Varoquaux, Alexandre Gramfort, Vincent Michel, Bertrand Thirion, Olivier Grisel, Mathieu Blondel, Peter Prettenhofer, Ron Weiss, Vincent Dubourg, Jake Vanderplas, Alexandre Passos, David Cournapeau, Matthieu Brucher, Matthieu Perrot, and Édouard Duchesnay. Scikit-learn: Machine learning in Python. Journal of Machine Learning Research, 12, pp. 2825--2830, 2011.
+
+\bibitem{shrivastava2016training}
+Abhinav Shrivastava, Abhinav Gupta, and Ross Girshick. Training region-based object detectors with online hard example mining. In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), pp. 761--769, 2016.
+
+\bibitem{takikawa2019gated}
+Towaki Takikawa, David Acuna, Varun Jampani, and Sanja Fidler. Gated-SCNN: Gated shape CNNs for semantic segmentation. In Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV), pp. 5229--5238, 2019.
+
+\bibitem{xu2023pidnet}
+Jiacong Xu, Zixiang Xiong, and Shankar P. Bhattacharyya. PIDNet: A real-time semantic segmentation network inspired by PID controllers. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2023.
+
+\end{thebibliography}
 }
 \end{document}
