@@ -3,7 +3,7 @@
 
 **Group 8 · Deep Learning for Computer Vision**
 
-[Final paper](report/EdgeGain.pdf) · [Slides](demo/group8_demo_ppt.pptx) · [Video](demo/group8_demo.mp4) · [Validation results](output/val500/summary.csv) · [Data sources](data/README.md)
+[Final paper](report/EdgeGain.pdf) · [Slides](demo/group8_demo_ppt.pptx) · [Validation results](output/val500/summary.csv) · [Data sources](data/README.md)
 
 EdgeGain estimates when a second classification will fix a segmentation error. We first adapt the final PIDNet-S classifier with extra supervision on annotated boundaries. For each image, we rank pixels by uncertainty multiplied by one plus the predicted boundary probability. A regression tree ensemble scores the best 8,192 candidates. A shared residual MLP updates up to 2,048 pixels with positive predicted gain.
 
@@ -24,7 +24,7 @@ The three selectors share the final MLP. The archived rows E2, G3 and B refer to
 | Directory | Contents |
 | --- | --- |
 | [report](report) | Six-page paper and editable [LaTeX source](report/latex/main.tex) with four figures |
-| [demo](demo) | Presentation slides and video |
+| [demo](demo) | Presentation slides. The video is included in the submission ZIP only. |
 | [data](data/README.md) | Cityscapes setup, label format and the [BNBU campus gallery](https://www.bnbu.edu.cn/campus_life/campus_photos.htm) |
 | [model_weights](model_weights/README.md) | Official network, adapted head, point classifier and two gain regressors |
 | [src](src) | Training, inference, evaluation, analysis and split lists |
@@ -32,7 +32,7 @@ The three selectors share the final MLP. The archived rows E2, G3 and B refer to
 
 ### Reproducing the experiments
 
-The original setup used Linux, Python 3.12 and PyTorch 2.7.1 with CUDA 12.8. Run the commands below from the submission root on a CUDA machine. The ZIP contains the actual video. A Git checkout uses Git LFS for the MP4.
+The original setup used Linux, Python 3.12 and PyTorch 2.7.1 with CUDA 12.8. Run the commands below from the submission root on a CUDA machine.
 
 ```bash
 python -m venv .venv

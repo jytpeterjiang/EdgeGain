@@ -8,3 +8,4 @@ data/*
 output/reproduced/
 report/latex/main.*
 !report/latex/main.tex
+*.mp4
