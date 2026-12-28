@@ -66,7 +66,7 @@ Even when the two probabilities are close, the model may have picked the right c
 \label{fig:fixes}
 \end{figure}
 
-Firstly, we fine tune the semantic segmentation head using additional supervision at the real annotated boundaries. Subsequently, we proposed EdgeGain, which estimates the expected benefits of reprocessing each candidate pixel by learning from past refinement results. By fixing the upper limit of refinement classifiers and refinement points, we investigate whether this strategy can correct more existing errors with each new error introduced, and whether these corrections can further improve the overlap and alignment of contours.
+Firstly, we fine tune the semantic segmentation head using additional supervision at the real annotated boundaries. Subsequently, we proposed EdgeGain, which estimates the expected benefits of reprocessing each candidate pixel by learning from past refinement results. By keeping the refinement classifier and the maximum number of refinement points fixed, we investigate whether this strategy can correct more existing errors with each new error introduced, and whether these corrections can further improve the overlap and alignment of contours.
 
 \begin{figure*}[t]
 \centering
@@ -140,7 +140,7 @@ For each valid candidate, we will compare the predicted categories $c_{i}$ and $
 t_i=w_i\bigl(\mathbf{1}[c_i^\prime=y_i]-\mathbf{1}[c_i=y_i]\bigr)
 \end{equation}
 
-Within the effective 7 $\times$ 7 real boundary zone, the weight  $w_{i}$ is 3 and outside the boundary zone is 1. Correcting an error within the boundary zone earns$+3$ points, while introducing an error earns $-3$ points. Switching between two incorrect classes scores zero.
+Within the effective 7 $\times$ 7 real boundary zone, the weight  $w_{i}$ is 3 and outside the boundary zone is 1. Correcting an error within the boundary zone earns $+3$ points, while introducing an error earns $-3$ points. Switching between two incorrect classes scores zero.
 
 \noindent\textbf{Out-of-fold targets.} We split 2,825 training images into five folds by city and sequence, keeping all 1,830 city--sequence pairs intact. Each temporary MLP trains on 2,260 images and supplies targets for the other 565. Only the MLP uses this split. E1 has seen all 2,825 images.
 
@@ -220,7 +220,7 @@ At a three-pixel tolerance, F1 treats a four-pixel miss and a forty-pixel miss a
 
 \subsection{Why wall interiors still fail}
 
-In the example of the forest path (Figure~\ref{fig:city}), E1 marks most of the walls as vegetation. The refinement operation changes the pixels on the contour line, but most of the internal areas remain unchanged. Throughout the entire validation set, EdgeGain makes the walls BF1@3 The indicator has increased by 0.91 percentage points compared to E0, making the fence BF1@3 The indicator increased by 1.33 percentage points, although the regional integration ratio (IoU) decreased by 1.25 and 0.92 percentage points, respectively. Among all 19 categories, the total image intersection to union ratio (mIoU) changed by -0.032 percentage points [-0.290, 0.260].
+In the example of the forest path (Figure~\ref{fig:city}), E1 marks most of the walls as vegetation. The refinement operation changes the pixels on the contour line, but most of the internal areas remain unchanged. Across all 500 images, EdgeGain improved BF1@3 over E0 by 0.91 pp for walls and 1.33 pp for fences, even as region IoU fell by 1.25 and 0.92 pp, respectively. Among all 19 categories, the total image intersection to union ratio (mIoU) changed by -0.032 percentage points [-0.290, 0.260].
 
 We counted interior errors after eroding the annotated wall mask with a 9 $\times$ 9 square. Five images stood out in an earlier run. On these, EdgeGain made 123,125 more wall-interior errors than E0, of which E1 already accounted for 123,060. On the other 495 images, EdgeGain made 13,823 fewer errors than E0. Excluding the five cases shifted the mIoU difference to +0.061 pp [$-$0.183, 0.319], with a boundary gain of +0.640 pp. We selected these cases by their errors, so this subset measures sensitivity only. Our main results use all 500 images.
 
@@ -229,14 +229,14 @@ We counted interior errors after eroding the annotated wall mask with a 9 $\time
 
 \noindent\textbf{Context at selected points.} With 500 training images, a Transformer attending to selected points in local windows reached 25.775\% B-mIoU, compared with 25.769\% for the MLP. Cross-attention to eight neighbors gained just 0.0012 pp over averaging their features. We kept the simpler MLP for the full-data comparison of selection rules.
 
-\noindent\textbf{Protecting interiors.} We repeated the head experiments with seeds 42 and 43. Halving the boundary weight reduced B-mIoU by 0.115 percentage points. After thawing the Pyramid Pooling Module (PAPPM) for four training cycles, B-mIoU decreased by 0.454 percentage points. Subsequently, we tested a smoothing filter that averages probabilities within a 15 $\times$ 15 window while preserving the predicted results near the boundaries.Compared with the same heads before filtering, B-mIoU rose by 0.025 pp and the wall-interior error rate fell by only 0.009 pp.
+\noindent\textbf{Protecting interiors.} We repeated the head experiments with seeds 42 and 43. Halving the boundary weight reduced B-mIoU by 0.115 percentage points. After unfreezing the Pyramid Pooling Module (PAPPM) for four epochs, B-mIoU decreased by 0.454 percentage points. Subsequently, we tested a smoothing filter that averages probabilities within a 15 $\times$ 15 window while preserving the predicted results near the boundaries. Compared with the same heads before filtering, B-mIoU rose by 0.025 pp and the wall-interior error rate fell by only 0.009 pp.
 
 The filter had little local evidence to draw on. Across both seeds, we examined wall-interior pixels that E0 classified correctly and the retrained heads missed. For 95.53\% of them, at most half the 15 $\times$ 15 neighborhood was labeled wall.
 
 \subsection{Transfer to campus photographs}
 \label{sec:campus}
 
-Without retuning, we tested 17 photographs from seven pages of the BNBU gallery~\cite{bnbuPhotos}. We preserved aspect ratios and took 2,048 $\times$ 1,024 center crops. EdgeGain selected 34724 points and changed 13187 labels, with an average of 807 changes per image.
+Without retuning, we tested 17 photographs from seven pages of the BNBU gallery~\cite{bnbuPhotos}. We preserved aspect ratios and took 2,048 $\times$ 1,024 center crops. EdgeGain selected 34724 points and changed 13187 labels, with an median of 807 changes per image.
 
 At the entrance, 359 out of 811 edits involve utility poles, including 160 changes from utility poles to vegetation. We also evaluated the full 2,048 $\times$ 1,195 football photo separately (Fig.~\ref{fig:campus}), padding 21 rows and trimming the outputs. Of 896 edits, 525 involved people.
 
@@ -259,7 +259,7 @@ E1 delivered 95\% of the B-mIoU gain over the official PIDNet-S at 65.48 ms per 
 \noindent\textbf{Yutao Jiang} built a baseline and evaluation process, tested the head adaptation, and drafted a report.
 
 \smallskip
-\noindent\textbf{Yichen Ou} evaluated the local model, residual nodding, and attention mechanism, conducted a dual seed control experiment, and analyzed wall errors and smoothness.
+\noindent\textbf{Yichen Ou} evaluated the local model, residual point heads, and attention mechanism, conducted a dual seed control experiment, and analyzed wall errors and smoothness.
 
 \smallskip
 \noindent\textbf{Guanghui Chen} developed boundary-guided gain prediction, trained EdgeGain with five-fold targets and evaluated difficult scenes, boundary F1 and ASSD and drafted slides.
