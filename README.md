@@ -5,15 +5,15 @@
 
 [Final paper](report/EdgeGain.pdf) · [Slides](demo/group8_demo_ppt.pptx) · [Validation results](output/val500/summary.csv) · [Data sources](data/README.md)
 
+EdgeGain estimates when a second classification will fix a segmentation error. We first adapt the final PIDNet-S classifier with extra supervision on annotated boundaries. For each image, we rank pixels by uncertainty multiplied by one plus the predicted boundary probability. A regression tree ensemble scores the best 8,192 candidates. A shared residual MLP updates up to 2,048 pixels with positive predicted gain.
+
+On 500 Cityscapes validation images, EdgeGain made **16,737 net boundary corrections**, compared with 3,266 for uncertainty sampling. Most of the boundary mIoU gain came from adapting the head. Point refinement added 0.034 percentage points over the adapted head and increased median runtime by about 92 ms per image.
+
 ### Repository access
 
 The [EdgeGain repository](https://github.com/jytpeterjiang/EdgeGain) will become public at **00:00 on December 29, 2026 (Beijing time, UTC+8)**.
 
 The [`main`](https://github.com/jytpeterjiang/EdgeGain/tree/main) and [`submission`](https://github.com/jytpeterjiang/EdgeGain/tree/submission) branches contain identical copies of the current submission. For the full experiment history, see the [`oyc`](https://github.com/jytpeterjiang/EdgeGain/tree/oyc) branch.
-
-EdgeGain estimates when a second classification will fix a segmentation error. We first adapt the final PIDNet-S classifier with extra supervision on annotated boundaries. For each image, we rank pixels by uncertainty multiplied by one plus the predicted boundary probability. A regression tree ensemble scores the best 8,192 candidates. A shared residual MLP updates up to 2,048 pixels with positive predicted gain.
-
-On 500 Cityscapes validation images, EdgeGain made **16,737 net boundary corrections**, compared with 3,266 for uncertainty sampling. Most of the boundary mIoU gain came from adapting the head. Point refinement added 0.034 percentage points over the adapted head and increased median runtime by about 92 ms per image.
 
 ### Reading the results
 
@@ -31,10 +31,22 @@ The three selectors share the final MLP. The archived rows E2, G3 and B refer to
 | --- | --- |
 | [report](report) | Six-page paper and editable [LaTeX source](report/latex/main.tex) with four figures |
 | [demo](demo) | Presentation slides. The video is included in the submission ZIP only. |
-| [data](data/README.md) | Cityscapes setup, label format and the [BNBU campus gallery](https://www.bnbu.edu.cn/campus_life/campus_photos.htm) |
+| [data](data/README.md) | Cityscapes setup and [17 BNBU photo links](data/README.md#bnbu-campus-photographs) |
 | [model_weights](model_weights/README.md) | Official network, adapted head, point classifier and two gain regressors |
 | [src](src) | Training, inference, evaluation, analysis and split lists |
 | [output](output/README.md) | Original tables, image-level counts and training records |
+
+### Verify the archived results
+
+Run this command from the submission root with Python 3.10 or later. It uses only the standard library and needs no GPU, network connection or dataset download.
+
+```bash
+python verify_results.py
+```
+
+The [verification script](verify_results.py) checks the five weight files and the sequence-disjoint training folds. It recomputes the main scores in Tables 1 and 2, the net boundary corrections in Figure 1 and the [campus results](output/campus.csv) in Section 5.3. Latency comes from the recorded image timings. The script reads saved counts and performs no inference.
+
+A successful run ends with `PASS  Archived metrics agree with the summary tables.`
 
 ### Reproducing the experiments
 
@@ -72,6 +84,19 @@ python src/analyze.py
 ```
 
 Training uses seed 42. Checkpoints and latency may vary across hardware and software versions. The team retains the full experiment environment and intermediate files for follow-up requests.
+
+### Additional experiments
+
+The evaluation command covers the five Table 1 methods. The following comparisons use separate runs. The CSV files are included in the submission. The historical notes and code link to the experiment revision on GitHub.
+
+| Paper section | Comparison | Results and code |
+| --- | --- | --- |
+| 4.2 | OHEM alone vs. OHEM with boundary supervision | [Matched heads](output/ablations/heads.csv) and [training code](src/train_heads.py) |
+| 4.2 | Boundary weighting with the candidate pool held fixed | [Results](output/ablations/boundary_gain42_summary.csv) and [experiment notes](https://github.com/jytpeterjiang/EdgeGain/blob/5fb156707ae3122fea97f9091c49a53cc2856f6a/results/oyc/rtx5090/boundary_gain42.md) |
+| 5.2 | Pointwise MLP, local self-attention and neighborhood aggregation | [Results](https://github.com/jytpeterjiang/EdgeGain/blob/5fb156707ae3122fea97f9091c49a53cc2856f6a/results/oyc/rtx5090/context42.md) and [context code](https://github.com/jytpeterjiang/EdgeGain/blob/5fb156707ae3122fea97f9091c49a53cc2856f6a/src/oyc/rtx5090/priority/local_context.py) |
+| 5.2 | Boundary loss weights, PAPPM unfreezing and protected smoothing | [Two-seed results](https://github.com/jytpeterjiang/EdgeGain/blob/5fb156707ae3122fea97f9091c49a53cc2856f6a/results/oyc/last_semantics/README.md) and [experiment code](https://github.com/jytpeterjiang/EdgeGain/blob/5fb156707ae3122fea97f9091c49a53cc2856f6a/src/oyc/pid_final_check.py) |
+
+The fixed-pool comparison isolates the effect of weighting boundary edits. The Gain only and EdgeGain rows of Table 1 differ in both the candidate pool and the target weights.
 
 ### Paper and acknowledgments
 
