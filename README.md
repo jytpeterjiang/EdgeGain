@@ -1,9 +1,9 @@
 # EdgeGain
 ## Which Pixels Are Worth Refining?
 
-**Group 8 ? Deep Learning for Computer Vision**
+**Group 8 · Deep Learning for Computer Vision**
 
-[Final paper](report/EdgeGain.pdf) ? [Slides](demo/group8_demo_ppt.pptx) ? [Video](demo/group8_demo.mp4) ? [Validation results](output/val500/summary.csv) ? [Data sources](data/README.md)
+[Final paper](report/EdgeGain.pdf) · [Slides](demo/group8_demo_ppt.pptx) · [Video](demo/group8_demo.mp4) · [Validation results](output/val500/summary.csv) · [Data sources](data/README.md)
 
 EdgeGain estimates when a second classification will fix a segmentation error. We first adapt the final PIDNet-S classifier with extra supervision on annotated boundaries. For each image, we rank pixels by uncertainty multiplied by one plus the predicted boundary probability. A regression tree ensemble scores the best 8,192 candidates. A shared residual MLP updates up to 2,048 pixels with positive predicted gain.
 
@@ -40,7 +40,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Prepare the [validation images and labels](data/README.md). The default data root is `data/cityscapes`. To use an existing installation, set `CITYSCAPES` to its absolute path. The supplied weights are ready for the five Table 1 methods.
+Download the [validation images and labels](data/README.md) from the Cityscapes website or use `csDownload` from [cityscapesScripts](https://github.com/mcordts/cityscapesScripts). The default data root is `data/cityscapes`. To use an existing installation, set `CITYSCAPES` to its absolute path. The supplied weights are ready for the five Table 1 methods.
 
 ```bash
 python src/evaluate.py
@@ -48,7 +48,7 @@ python src/analyze.py
 python src/contours.py
 ```
 
-Evaluation writes to `output/reproduced/val500`. Analysis pools class counts and uses 2,000 paired image resamples. The separate contour command writes `output/reproduced/contours.csv`. It uses the archived shared image?class mask for ASSD so the smoothing control need not be retrained. Set `EDGEGAIN_OUTPUT` to a fresh directory for each new evaluation.
+Evaluation writes to `output/reproduced/val500`. Analysis pools class counts and uses 2,000 paired image resamples. The separate contour command writes `output/reproduced/contours.csv`. It uses the archived mask of shared image-class pairs for ASSD so the smoothing control need not be retrained. Set `EDGEGAIN_OUTPUT` to a fresh directory for each new evaluation.
 
 ### Training from the official checkpoint
 
