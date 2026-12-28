@@ -15,6 +15,8 @@ algc = False
 
 
 
+# PIDNet-S combines high-resolution detail (P), semantic context (I) and
+# boundary features (D). EdgeGain reuses the features from one forward pass.
 class PIDNet(nn.Module):
 
     def __init__(self, m=2, n=3, num_classes=19, planes=64, ppm_planes=96, head_planes=128, augment=True):
@@ -136,16 +138,22 @@ class PIDNet(nn.Module):
 
     def forward(self, x):
 
+        # P and D operate at one eighth of the input resolution after the shared stem.
+        # Bring deeper context features back to this grid before fusing the branches.
         width_output = x.shape[-1] // 8
         height_output = x.shape[-2] // 8
 
         x = self.conv1(x)
+        # The point classifier hooks this stride-four map for its 32 fine-detail features.
         x = self.layer1(x)
         x = self.relu(self.layer2(self.relu(x)))
+        # From here, x_ carries P features, x carries I features and x_d carries D features.
         x_ = self.layer3_(x)
         x_d = self.layer3_d(x)
 
         x = self.relu(self.layer3(x))
+        # Spatial agreement controls how much context enters P. The projected I features
+        # also provide a cross-scale difference signal to the boundary branch.
         x_ = self.pag3(x_, self.compression3(x))
         x_d = x_d + F.interpolate(
                         self.diff3(x),
@@ -164,6 +172,7 @@ class PIDNet(nn.Module):
                         size=[height_output, width_output],
                         mode='bilinear', align_corners=algc)
         if self.augment:
+            # Save the input to the auxiliary boundary classifier before the final fusion stage.
             temp_d = x_d
 
         x_ = self.layer5_(self.relu(x_))
@@ -173,11 +182,14 @@ class PIDNet(nn.Module):
                         size=[height_output, width_output],
                         mode='bilinear', align_corners=algc)
 
+        # E1 updates only final_layer. The fusion module and all earlier features stay fixed.
         x_ = self.final_layer(self.dfm(x_, x, x_d))
 
         if self.augment:
             x_extra_p = self.seghead_p(temp_p)
             x_extra_d = self.seghead_d(temp_d)
+            # EdgeGain upsamples the second output for class scores and applies sigmoid
+            # to the upsampled third output for the boundary probability in Eq. (2).
             return [x_extra_p, x_, x_extra_d]
         else:
             return x_

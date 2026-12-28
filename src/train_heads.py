@@ -8,6 +8,7 @@ from pathlib import Path
 from common import (DEVICE, MEAN, STD, PID, bs, init, pairs, pidnet, read,
                     save_csv, save_json, scores, sha, tensor, up)
 
+# One OHEM weight per Cityscapes training ID, in common.CLASSES order.
 CLASS_W=[.8373,.918,.866,1.0345,1.0166,.9969,.9754,1.0489,.8786,
          1.0023,.9539,.9843,1.1116,.9037,1.0865,1.0955,1.0865,1.1529,1.0507]
 
@@ -18,12 +19,15 @@ class Crops(Dataset):
         return len(self.files)
     def __getitem__(self,i):
         bgr,gt=read(self.files[i])
+        # The image already has the target height. Crop only along the horizontal axis
+        # and apply the same flip to the image and label map to preserve alignment.
         x=random.randint(0,1024)
         bgr,gt=bgr[:,x:x+1024],gt[:,x:x+1024]
         if random.random()<.5:
             bgr,gt=bgr[:,::-1],gt[:,::-1]
         return np.ascontiguousarray(bgr),np.ascontiguousarray(gt)
 
+# Section 3.1 uses a 9 x 9 training window. Evaluation uses a separate 7 x 7 band.
 def gt_band(y,r=4):
     # Ignore 255 in min AND max so one valid class + void does not make a boundary.
     high=F.max_pool2d(y.masked_fill(y==255,-1).float(),2*r+1,1,r)
@@ -35,16 +39,22 @@ def objective(logits,y,cw,band,w):
     logp=up(logits,y.shape[-2:]).log_softmax(1)
     nll=F.nll_loss(logp,y,ignore_index=255,reduction='none')
     with torch.no_grad():
+        # Recover the probability assigned to the true class. Low values mark hard pixels.
+        # Choose the cutoff from the batch, with 0.9 as its lower bound.
         prob=(-nll.detach()).exp()
         cutoff=prob.flatten().kthvalue(min(131072,prob.numel())).values.clamp_min(.9)
         hard=(y!=255)&(prob<cutoff)
+    # Clamp for safe indexing only. The hard mask excludes every void pixel.
     loss=(nll*cw[y.clamp_max(18)]*hard).sum()/hard.sum().clamp_min(1)
     if w:
+        # Average over the band itself so a crop with few contours still contributes.
+        # The control skips this term. E1 uses w=2 and no class weights in this term.
         loss=loss+w*(nll*band).sum()/band.sum().clamp_min(1)
     return loss
 
 @torch.inference_mode()
 def evaluate(net,heads,files):
+    # Pool intersections and unions over images before computing each class IoU.
     acc=[0,0,0]
     for pair in files:
         img,gt=read(pair)
@@ -75,6 +85,8 @@ def train(a):
                       pin_memory=DEVICE=='cuda',persistent_workers=a.workers>0)
     net=pidnet()
     ref=net.final_layer
+    # Both copies start from the same official weights. eval() freezes batch norm
+    # statistics while the optimizer can still update trainable parameters.
     heads=[copy.deepcopy(ref).eval() for _ in range(2)]
     assert all(sum(p.numel() for p in h.parameters())==150419 for h in heads)
     net.requires_grad_(False)
@@ -95,9 +107,11 @@ def train(a):
             band=gt_band(y)
             with torch.no_grad():
                 feat=net(x)[1]
+            # Decay the learning rate per batch with the polynomial schedule from Section 4.1.
             opt.param_groups[0]['lr']=.001*(1-(ep*len(loader)+i)/(epochs*len(loader)))**.9
             opt.zero_grad(set_to_none=True)
             for j,head in enumerate(heads):
+                # The two heads share the crop and frozen features. Only the band weight differs.
                 loss=objective(head(feat),y,cw,band,2*j)
                 sums[j]+=loss.detach()
                 loss.backward()

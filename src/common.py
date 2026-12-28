@@ -8,12 +8,16 @@ import torch.nn.functional as F
 from models.pidnet import PIDNet
 import boundary_selector as bs
 
+# Resolve defaults relative to this file so launch directories do not affect the run.
+# PID_WEIGHTS can keep the official backbone fixed while WEIGHTS points to a new head.
 ROOT = Path(__file__).resolve().parent
 WEIGHTS = Path(os.getenv('WEIGHTS', ROOT.parent / 'model_weights')).resolve()
 DATA = Path(os.getenv('CITYSCAPES', ROOT.parent / 'data' / 'cityscapes')).resolve()
 PID = Path(os.getenv('PID_WEIGHTS', WEIGHTS / 'PIDNet_S_Cityscapes_val.pt'))
 OUTPUT = Path(os.getenv('EDGEGAIN_OUTPUT', ROOT.parent / 'output' / 'reproduced')).resolve()
 CLASSES = "road,sidewalk,building,wall,fence,pole,traffic light,traffic sign,vegetation,terrain,sky,person,rider,car,truck,bus,train,motorcycle,bicycle".split(',')
+# Cityscapes labelIds are sparse. Map the 19 evaluated IDs to the order in CLASSES.
+# All other IDs stay at 255, the ignore value used by both training and evaluation.
 LUT = np.full(256,255,np.uint8)
 LUT[[7,8,11,12,13,17,19,20,21,22,23,24,25,26,27,28,31,32,33]] = np.arange(19)
 MEAN, STD = np.array([.485,.456,.406],np.float32), np.array([.229,.224,.225],np.float32)
@@ -37,6 +41,7 @@ def sha(path):
         return hashlib.file_digest(f, 'sha256').hexdigest()
 
 def init():
+    # Image prefetch already uses a worker pool. Limit nested CPU parallelism here.
     cv2.setNumThreads(1)
     torch.set_num_threads(min(4,os.cpu_count() or 1))
     if DEVICE == 'cuda':
@@ -48,14 +53,19 @@ def init():
         print('CPU mode')
 
 def pidnet(path=PID):
+    # PIDNet-S with augment=True exposes the D logits needed for candidate ranking.
+    # The three outputs are auxiliary semantics, final semantics and boundary logits.
     model = PIDNet(m=2,n=3,num_classes=19,planes=32,ppm_planes=96,head_planes=128,augment=True)
     sd = torch.load(path,map_location='cpu',weights_only=True)
+    # Strip wrapper prefixes from saved checkpoints before matching model parameters.
     sd = {k.removeprefix('module.').removeprefix('model.'):v for k,v in sd.get('state_dict',sd).items()}
     wanted = model.state_dict()
     model.load_state_dict({k:v for k,v in sd.items() if k in wanted},strict=True)
     return model.eval().to(DEVICE)
 
 def pairs(split,n=None):
+    # Both edge_train and edge_dev refer to images under the official train directory.
+    # Use the saved order so image-level counts line up across methods.
     edge = split.startswith('edge_')
     key = 'val' if split=='val100' else split
     part = 'val' if key=='val' else 'train'
@@ -92,10 +102,12 @@ def read(pair):
     return raw,gt
 
 def tensor(raw):
+    # Convert OpenCV BGR batches [N,H,W,3] to ImageNet-normalized RGB [N,3,H,W].
     rgb = (raw[...,::-1].astype(np.float32)/255.-MEAN)/STD
     return torch.from_numpy(np.ascontiguousarray(rgb.transpose(0,3,1,2))).to(DEVICE)
 
 def up(logits,hw,align=True):
+    # Upsample class scores before argmax. The point sampler uses the same corner alignment.
     return F.interpolate(logits.float(), size=hw, mode='bilinear', align_corners=align)
 
 def scores(counts):
@@ -104,6 +116,7 @@ def scores(counts):
         m['net_per_100'] = None
     i,u,bi,bu = np.split(counts[5:],4)
     for k,x,z in [('thin_mIoU',i,u),('thin_boundary_mIoU',bi,bu)]:
+        # Thin-class results give equal weight to pole, traffic light and traffic sign.
         x,z = x[5:8],z[5:8]
         m[k] = float(np.mean(x[z>0]/z[z>0])) if (z>0).any() else None
     return m

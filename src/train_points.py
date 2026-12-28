@@ -25,6 +25,8 @@ def split():
     assert len(rows)==2825 and len(groups)==1830
     folds = [[] for _ in range(5)]
     sequences = list(groups)
+    # Shuffle first to break ties reproducibly. Assign the longest sequences first
+    # to the fold with the fewest images, keeping each sequence intact.
     random.Random(42).shuffle(sequences)
     for key in sorted(sequences,key=lambda s:-len(groups[s])):
         min(folds,key=len).extend(groups[key])
@@ -55,8 +57,10 @@ def train(net, rows, folder, pool):
     folder.mkdir(exist_ok=True)
     cfg = dict(vars(ARGS),images=[p.stem for p,_ in rows],pid_hash=c.sha(c.PID),
                edge_hash=c.sha(gain.BASE),selection='U',torch=str(torch.__version__))
+    # A completed fold can be reused only with its original image list and base weights.
     checkpoint = folder/'epoch4.pt'
     torch.manual_seed(42)
+    # Start each fold from a fresh residual MLP so it cannot inherit held-out examples.
     head = er.make_head('E2')
     if checkpoint.exists():
         assert cfg==c.read_json(folder/'config.json')
@@ -70,6 +74,7 @@ def train(net, rows, folder, pool):
         start = time.perf_counter()
         order = list(rows)
         rng.shuffle(order)
+        # Draw crop coordinates before submitting work. Worker timing cannot change the RNG order.
         crops = [(p,rng.randint(0,512),rng.randint(0,1024)) for p in order]
         stream = iter(prefetch(pool,read_crop,crops))
         losses = []
@@ -77,6 +82,8 @@ def train(net, rows, folder, pool):
             ims,ys = zip(*(next(stream) for _ in range(min(2,len(rows)-i))))
             data = er.extract(net,c.tensor(np.stack(ims)),False)
             y = torch.as_tensor(np.stack(ys),device=c.DEVICE,dtype=torch.long)
+            # Every selector uses an MLP trained on uncertainty alone. Holding that training
+            # rule fixed isolates the effect of changing which points are revisited.
             loss = er.step(head,opt,er.select(data,'E2',ARGS),y,ARGS)
             if loss is not None:
                 losses.append(loss)
@@ -99,6 +106,8 @@ def main():
     assert c.DEVICE=='cuda'
     ROOT.mkdir(parents=True, exist_ok=True)
     rows,folds = split()
+    # The adapted E1 network has seen all 2,825 images. Only the point MLP is
+    # trained out of fold, so the targets measure how that MLP generalizes.
     net = gain.load_head()
     c.save_json(ROOT/'folds.json',dict(seed=42,folds=[[p.stem for p,_ in f] for f in folds]))
     with ThreadPoolExecutor(max_workers=8) as pool:
@@ -110,7 +119,9 @@ def main():
             seq = lambda rows: {tuple(p.stem.split('_')[:2]) for p,_ in rows}
             assert not seq(training)&seq(holdout)
             head = train(net,training,folder,pool)
+            # Score the 565 unseen frames with this fold's MLP before moving to the next fold.
             collect(net,head,holdout,folder,pool)
+        # Combine held-out edits from all five folds to train one regressor per selection rule.
         fit(rows)
         # Only this final MLP is deployed. Fold heads supply training targets.
         train(net,rows,ROOT/'final',pool)

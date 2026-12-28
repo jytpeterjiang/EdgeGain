@@ -9,6 +9,8 @@ BatchNorm2d = nn.BatchNorm2d
 bn_mom = 0.1
 algc = False
 
+# The shortcut preserves the input when shapes agree. A projection aligns
+# the resolution and channel count when a new stage changes either.
 class BasicBlock(nn.Module):
     expansion = 1
 
@@ -45,6 +47,8 @@ class BasicBlock(nn.Module):
         else:
             return self.relu(out)
 
+# The central spatial convolution works on fewer channels. The final pointwise
+# projection expands the features before the residual addition.
 class Bottleneck(nn.Module):
     expansion = 2
 
@@ -86,6 +90,8 @@ class Bottleneck(nn.Module):
         else:
             return self.relu(out)
 
+# The same head design produces class logits or a single boundary logit,
+# depending on outplanes. The final semantic head is the target of E1 training.
 class segmenthead(nn.Module):
 
     def __init__(self, inplanes, interplanes, outplanes, scale_factor=None):
@@ -111,6 +117,7 @@ class segmenthead(nn.Module):
 
         return out
 
+# This pyramid passes each scale's fused features into the next coarser branch.
 class DAPPM(nn.Module):
     def __init__(self, inplanes, branch_planes, outplanes, BatchNorm=nn.BatchNorm2d):
         super(DAPPM, self).__init__()
@@ -193,6 +200,8 @@ class DAPPM(nn.Module):
         out = self.compression(torch.cat(x_list, 1)) + self.shortcut(x)
         return out
 
+# PIDNet-S computes pooled context at several scales in parallel. Each resized
+# branch receives the same local feature map before grouped processing.
 class PAPPM(nn.Module):
     def __init__(self, inplanes, branch_planes, outplanes, BatchNorm=nn.BatchNorm2d):
         super(PAPPM, self).__init__()
@@ -265,6 +274,8 @@ class PAPPM(nn.Module):
         return out
 
 
+# Compare projected P and I features at matching spatial positions. A high
+# similarity gives more weight to the contextual features during fusion.
 class PagFM(nn.Module):
     def __init__(self, in_channels, mid_channels, after_relu=False, with_channel=False, BatchNorm=nn.BatchNorm2d):
         super(PagFM, self).__init__()
@@ -311,6 +322,8 @@ class PagFM(nn.Module):
 
         return x
 
+# The D features gate the exchange of information between P and I. This gate
+# operates on feature channels before the final segmentation classifier.
 class Light_Bag(nn.Module):
     def __init__(self, in_channels, out_channels, BatchNorm=nn.BatchNorm2d):
         super(Light_Bag, self).__init__()
@@ -334,6 +347,7 @@ class Light_Bag(nn.Module):
         return p_add + i_add
 
 
+# This fusion variant normalizes each gated sum before projecting its channels.
 class DDFMv2(nn.Module):
     def __init__(self, in_channels, out_channels, BatchNorm=nn.BatchNorm2d):
         super(DDFMv2, self).__init__()
@@ -360,6 +374,8 @@ class DDFMv2(nn.Module):
 
         return p_add + i_add
 
+# Blend detail and context with complementary boundary weights, then refine
+# the result with a spatial convolution.
 class Bag(nn.Module):
     def __init__(self, in_channels, out_channels, BatchNorm=nn.BatchNorm2d):
         super(Bag, self).__init__()

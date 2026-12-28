@@ -12,18 +12,25 @@ import edge_residual as er
 @torch.no_grad()
 def sample(net,head,image,gt):
     data = er.extract(net,c.tensor(image[None]),False)
+    # The annotation supplies the training weight in Eq. (3). It never enters
+    # the nine predictor features, which must also be available at inference.
     edge = c.bs.fixed_masks(gt,3,19)[2].ravel()
     result = {}
+    # Use the same frozen scores and fold MLP for both pools. G3 ranks by U,
+    # whereas B ranks by U * (1 + b) before estimating the gain.
     for name,choose in [('G3',gain.candidates),('B',bg.candidates)]:
         pack,x = choose(data)
         ids = pack[0][0].cpu().numpy()
         y = gt.ravel()[ids]
+        # Evaluate every proposed edit against its original class at the same pixel.
+        # A switch between two incorrect classes contributes zero to the target.
         old = pack[2][0].argmax(1).cpu().numpy()
         new = er.correct(head,pack,gt.shape,.5)[0].argmax(1).cpu().numpy()
         valid = y!=255
         # A fix is +1, a regression is -1 and unchanged correctness is zero.
         target = (new==y).astype(np.int8)-(old==y).astype(np.int8)
         assert len(ids)==8192
+        # Drop void labels only after proposing points, preserving the inference-time ranking.
         result[name] = (x[valid],target[valid],edge[ids][valid])
     return result
 
@@ -32,6 +39,7 @@ def collect(net,head,rows,folder,pool):
     manifest = folder/'heldout.json'
     names = [p.stem for p,_ in rows]
     sha = c.sha(folder/'epoch4.pt')
+    # Reuse targets only when the same fold head scored the same ordered images.
     if manifest.exists():
         cfg = c.read_json(manifest)
         assert cfg['images']==names and cfg['point']==sha
@@ -44,6 +52,7 @@ def collect(net,head,rows,folder,pool):
             print(folder.name,'heldout',i,flush=True)
     details = {}
     for name,values in records.items():
+        # Keep features, signed edits and band flags aligned across variable-length images.
         x,y,edge = [np.concatenate(col) for col in zip(*values)]
         assert np.isfinite(x).all() and x.shape==(len(y),9)
         path = folder/(name+'.npz')
@@ -57,6 +66,7 @@ def collect(net,head,rows,folder,pool):
 def fit(rows):
     folds = [ROOT/f'fold{i}' for i in range(1,6)]
     meta = [c.read_json(f/'heldout.json') for f in folds]
+    # Each training frame must supply targets exactly once, from its held-out fold.
     images = [img for m in meta for img in m['images']]
     assert len(images)==len(set(images))==2825 and set(images)=={p.stem for p,_ in rows}
     for name in ['G3','B']:
@@ -77,6 +87,8 @@ def fit(rows):
         # Triple rewards and penalties on the annotated band only for EdgeGain.
         target = y if name=='G3' else y*np.where(edge,3,1)
         print('fitting',name,len(y),flush=True)
+        # Squared loss estimates the conditional mean of the signed target.
+        # The last two features are class IDs, so treat them as unordered categories.
         tree = gain.HistGradientBoostingRegressor(loss='squared_error',max_iter=60,
             max_leaf_nodes=15,learning_rate=.08,min_samples_leaf=40,
             l2_regularization=1.,early_stopping=False,random_state=42,
